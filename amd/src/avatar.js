@@ -40,6 +40,22 @@ const RULES_AFTER = ['aioff', 'aifailed'];
 
 let strings = null;
 let instanceCount = 0;
+const mounted = [];
+
+/**
+ * Show only the active exercise's floating tutor pill when a page has more than one exercise.
+ *
+ * @param {Object} active entry from mounted
+ */
+const activate = (active) => {
+    mounted.forEach((entry) => {
+        const isCurrent = entry === active;
+        entry.wrapper.hidden = !isCurrent;
+        if (!isCurrent) {
+            entry.setOpen(false);
+        }
+    });
+};
 
 /**
  * Strings of the tutor, loaded once.
@@ -123,6 +139,14 @@ export const mount = async(host, {
         panel.hidden = !open;
         openButton.setAttribute('aria-expanded', String(open));
     };
+
+    const entry = {host, wrapper, setOpen};
+    mounted.push(entry);
+    if (mounted.length > 1) {
+        wrapper.hidden = true;
+    }
+    host.addEventListener('pointerdown', () => activate(entry));
+    host.addEventListener('focusin', () => activate(entry));
 
     const setState = (state) => {
         panel.dataset.state = state;

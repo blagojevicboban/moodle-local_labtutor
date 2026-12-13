@@ -17,7 +17,6 @@
 namespace local_labtutor;
 
 use local_labtutor\local\tutor;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests of the prompts and the limit of the tutor.
@@ -25,8 +24,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @package    local_labtutor
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_labtutor\local\tutor
  */
-#[CoversClass(tutor::class)]
 final class tutor_test extends \advanced_testcase {
     /**
      * Every level asks for a hint and forbids the finished solution, and the student's text is marked as data.

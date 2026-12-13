@@ -16,16 +16,14 @@
 
 namespace local_labtutor\external;
 
-use PHPUnit\Framework\Attributes\CoversClass;
-
 /**
  * Tests of the local_labtutor_ask external function.
  *
  * @package    local_labtutor
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_labtutor\external\ask
  */
-#[CoversClass(ask::class)]
 final class ask_test extends \advanced_testcase {
     /**
      * Set up a course with an enrolled student and return the course context and user.
@@ -52,7 +50,7 @@ final class ask_test extends \advanced_testcase {
                 set_config('enabled', 1, 'aiprovider_openai');
             }
             if (method_exists(\core_ai\manager::class, 'set_action_state')) {
-                \core_ai\manager::set_action_state('aiprovider_openai', \core_ai\aiactions\generate_text::class, 1);
+                \core_ai\manager::set_action_state('aiprovider_openai', 'generate_text', 1);
             }
             return;
         }
