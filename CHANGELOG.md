@@ -13,9 +13,12 @@
 - Security and cost control: untrusted prompt inputs are fenced in `<exercise>`, `<student_work>`, `<lab_messages>`,
   `<conversation_history>` and `<student_question>` tags with closing-tag neutralisation; added per-course hourly limit
   (`local_labtutor/courselimit`, default 200) and admin cost warning.
-- Tutor design and conversation: character states (`thinking`, `hint`, `celebrate`, `warn`) with `prefers-reduced-motion`
-  support, dark theme and high-contrast CSS variables for the SVG avatar, and an optional short follow-up question input
-  with in-session history (up to 4 turns, under the same hourly limits).
+- Tutor design and conversation: floating translucent glassmorphism chatbot pill with compact mode (`localStorage`),
+  scrollable chat thread with typing dots, level badge (`1/3`..`3/3`), character states (`thinking`, `hint`, `celebrate`,
+  `warn`) with `prefers-reduced-motion`, dark theme and high-contrast CSS variables, one-click quick-ask chips, and an
+  optional short follow-up question input with in-session history (up to 4 turns, under the same hourly limits).
+- Translations added for 12 more languages (15 total): German, French, Spanish, Italian, Portuguese, Polish, Croatian,
+  Bosnian, Slovenian, Macedonian, Slovak and Czech.
 - PHPUnit tests updated to `#[CoversClass]` (zero deprecation warnings on PHPUnit 11) and extended with `ask_test`
   (`aioff`, `emptywork`, `limitreached`, `courselimitreached`), quiz opt-in, prompt injection fencing and follow-up tests.
 

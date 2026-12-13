@@ -1,0 +1,66 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings of local_labtutor, pt.
+ *
+ * @package    local_labtutor
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aifailed'] = 'A IA não conseguiu responder: {$a}';
+$string['aioff'] = 'A ajuda por IA não está disponível aqui.';
+$string['aipolicy'] = 'Aceite primeiro a política de IA do site.';
+$string['ask'] = 'Perguntar a {$a}';
+$string['asking'] = '{$a} está a pensar...';
+$string['avatarlabel'] = 'Tutor {$a}';
+$string['cachedef_requests'] = 'Pedidos ao tutor na última hora';
+$string['chip_check'] = 'O que verificar primeiro?';
+$string['chip_error'] = 'Explicar o erro';
+$string['chip_example'] = 'Pequeno exemplo de teste';
+$string['close'] = 'Fechar';
+$string['compact'] = 'Botão compacto';
+$string['courselimit'] = 'Pedidos por disciplina por hora';
+$string['courselimit_desc'] = 'Máximo de pedidos de IA de todos os utilizadores numa disciplina por hora (0: sem limite). Cada pista de IA chama o fornecedor de IA do site e pode gerar custos; defina limites por utilizador e por disciplina.';
+$string['courselimitreached'] = 'Esta disciplina atingiu o limite de {$a} pistas na última hora. Tente novamente mais tarde.';
+$string['disclosure'] = 'Um tutor de IA inspirado em Nikola Tesla. Dá pistas, não soluções, e pode enganar-se.';
+$string['disclosure_rules'] = 'Um tutor inspirado em Nikola Tesla. Dá pistas baseadas em regras, sem IA, e pode enganar-se.';
+$string['emptywork'] = 'Escreva ou construa algo primeiro e depois peça uma pista.';
+$string['enabled'] = 'Ativar o tutor';
+$string['enabled_desc'] = 'Mostra o tutor nos laboratórios. Nos testes apenas quando o professor ativa pistas por pergunta. Desativado por predefinição.';
+$string['expand'] = 'Expandir botão';
+$string['fallback1'] = 'Leia o exercício novamente. O que o programa deve fazer e o que está a fazer agora? Diga-o numa frase.';
+$string['fallback2'] = 'Execute o programa com um exemplo muito pequeno e compare o resultado com o esperado. O primeiro ponto onde diferem é o que deve analisar.';
+$string['fallback3'] = 'Percorra o programa linha a linha com esse pequeno exemplo e anote o valor de cada variável após cada linha. A linha após a qual um valor não é o esperado é a que deve alterar.';
+$string['followup'] = 'Fazer uma pergunta adicional';
+$string['followup_placeholder'] = 'Faça uma pergunta curta sobre esta pista...';
+$string['labtutor:ask'] = 'Pedir uma pista ao tutor de laboratório';
+$string['levelbadge'] = 'Pista {$a->level} de {$a->max}';
+$string['limit'] = 'Pedidos por hora';
+$string['limit_desc'] = 'Máximo de pedidos de IA que um utilizador pode fazer numa hora (0: sem limite).';
+$string['limitreached'] = 'Pediu {$a} pistas na última hora, o máximo permitido. Tente novamente mais tarde.';
+$string['morehelp'] = 'Mais ajuda';
+$string['name'] = 'Nome do tutor';
+$string['name_desc'] = 'O nome mostrado no botão do tutor e no balão de fala.';
+$string['pluginname'] = 'Tutor de laboratório';
+$string['privacy:metadata'] = 'O tutor de laboratório não guarda dados próprios. Quando a IA do site responde, o exercício e o trabalho do aluno são enviados ao fornecedor de IA e o pedido é registado pelo subsistema de IA do Moodle.';
+$string['send'] = 'Perguntar';
+$string['typing'] = 'A pensar';
+$string['useai'] = 'Usar a IA do site';
+$string['useai_desc'] = 'Com um fornecedor de IA do site (Administração do site, Geral, IA), o tutor responde às perguntas do aluno sobre o trabalho. Sem ele ou quando desativado, dá apenas pistas baseadas em regras.';

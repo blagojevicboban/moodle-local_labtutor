@@ -1,0 +1,66 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings of local_labtutor, fr.
+ *
+ * @package    local_labtutor
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aifailed'] = 'L\'IA n\'a pas pu répondre : {$a}';
+$string['aioff'] = 'L\'aide par IA n\'est pas disponible ici.';
+$string['aipolicy'] = 'Acceptez d\'abord la politique d\'IA du site.';
+$string['ask'] = 'Demander à {$a}';
+$string['asking'] = '{$a} réfléchit...';
+$string['avatarlabel'] = 'Tuteur {$a}';
+$string['cachedef_requests'] = 'Requêtes au tuteur au cours de la dernière heure';
+$string['chip_check'] = 'Que vérifier en premier ?';
+$string['chip_error'] = 'Expliquer l\'erreur';
+$string['chip_example'] = 'Petit exemple de test';
+$string['close'] = 'Fermer';
+$string['compact'] = 'Bouton compact';
+$string['courselimit'] = 'Requêtes par cours et par heure';
+$string['courselimit_desc'] = 'Nombre maximal de requêtes IA pour tous les utilisateurs d\'un même cours en une heure (0 : sans limite). Chaque indice IA appelle le fournisseur d\'IA du site et peut engendrer des coûts ; définissez des limites par utilisateur et par cours.';
+$string['courselimitreached'] = 'Ce cours a atteint la limite de {$a} indices au cours de la dernière heure. Réessayez plus tard.';
+$string['disclosure'] = 'Un tuteur IA inspiré de Nikola Tesla. Il donne des indices, pas la solution, et peut se tromper.';
+$string['disclosure_rules'] = 'Un tuteur inspiré de Nikola Tesla. Il donne des indices basés sur des règles, sans IA, et peut se tromper.';
+$string['emptywork'] = 'Écrivez ou construisez d\'abord quelque chose, puis demandez un indice.';
+$string['enabled'] = 'Activer le tuteur';
+$string['enabled_desc'] = 'Affiche le personnage tuteur dans les laboratoires. Dans les tests, uniquement lorsque l\'enseignant l\'active par question. Désactivé par défaut.';
+$string['expand'] = 'Agrandir le bouton';
+$string['fallback1'] = 'Relisez l\'exercice. Que doit faire le programme et que fait-il actuellement ? Dites-le en une phrase.';
+$string['fallback2'] = 'Exécutez le programme avec un très petit exemple et comparez le résultat à ce que vous attendiez. Le premier endroit où ils diffèrent est celui à examiner.';
+$string['fallback3'] = 'Parcourez le programme ligne par ligne avec ce petit exemple et notez la valeur de chaque variable après chaque ligne. La ligne après laquelle une valeur n\'est pas celle attendue est celle à modifier.';
+$string['followup'] = 'Poser une question complémentaire';
+$string['followup_placeholder'] = 'Posez une courte question sur cet indice...';
+$string['labtutor:ask'] = 'Demander un indice au tuteur de laboratoire';
+$string['levelbadge'] = 'Indice {$a->level} sur {$a->max}';
+$string['limit'] = 'Requêtes par heure';
+$string['limit_desc'] = 'Nombre maximal de requêtes IA qu\'un utilisateur peut effectuer en une heure (0 : sans limite).';
+$string['limitreached'] = 'Vous avez demandé {$a} indices au cours de la dernière heure, le maximum autorisé. Réessayez plus tard.';
+$string['morehelp'] = 'Plus d\'aide';
+$string['name'] = 'Nom du tuteur';
+$string['name_desc'] = 'Le nom affiché sur le bouton du tuteur et dans la bulle.';
+$string['pluginname'] = 'Tuteur de laboratoire';
+$string['privacy:metadata'] = 'Le tuteur de laboratoire ne stocke aucune donnée lui-même. Lorsque l\'IA du site répond, l\'exercice et le travail de l\'étudiant sont envoyés au fournisseur d\'IA et la requête est enregistrée par le sous-système IA de Moodle.';
+$string['send'] = 'Demander';
+$string['typing'] = 'Réfléchit';
+$string['useai'] = 'Utiliser l\'IA du site';
+$string['useai_desc'] = 'Avec un fournisseur d\'IA du site (Administration du site, Général, IA), le tuteur répond aux questions de l\'étudiant sur son travail. Sans fournisseur ou si cette option est désactivée, le tuteur ne donne que des indices basés sur des règles.';

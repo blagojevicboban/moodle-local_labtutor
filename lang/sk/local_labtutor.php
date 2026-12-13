@@ -1,0 +1,66 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings of local_labtutor, sk.
+ *
+ * @package    local_labtutor
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aifailed'] = 'Umelá inteligencia nemohla odpovedať: {$a}';
+$string['aioff'] = 'Pomoc umelej inteligencie tu nie je dostupná.';
+$string['aipolicy'] = 'Najprv prijmite zásady používania AI tohto webu.';
+$string['ask'] = 'Opýtať sa: {$a}';
+$string['asking'] = '{$a} premýšľa...';
+$string['avatarlabel'] = 'Tútor {$a}';
+$string['cachedef_requests'] = 'Požiadavky tútorovi za poslednú hodinu';
+$string['chip_check'] = 'Čo skontrolovať ako prvé?';
+$string['chip_error'] = 'Vysvetliť chybu';
+$string['chip_example'] = 'Malý testovací príklad';
+$string['close'] = 'Zavrieť';
+$string['compact'] = 'Zmenšiť tlačidlo';
+$string['courselimit'] = 'Požiadaviek na kurz za hodinu';
+$string['courselimit_desc'] = 'Maximálny počet AI požiadaviek všetkých používateľov v jednom kurze za hodinu (0: bez obmedzenia). Každá AI nápoveda volá nakonfigurovaného AI poskytovateľa webu a môže spôsobovať náklady; nastavte limity pre používateľa aj kurz.';
+$string['courselimitreached'] = 'Tento kurz dosiahol limit {$a} nápovied za poslednú hodinu. Skúste to neskôr.';
+$string['disclosure'] = 'AI tútor inšpirovaný Nikolom Teslom. Dáva nápovedy, nie hotové riešenia, a môže sa mýliť.';
+$string['disclosure_rules'] = 'Tútor inšpirovaný Nikolom Teslom. Dáva nápovedy podľa pravidiel, bez AI, a môže sa mýliť.';
+$string['emptywork'] = 'Najprv niečo napíšte alebo zostavte, potom požiadajte o nápovedu.';
+$string['enabled'] = 'Povoliť tútora';
+$string['enabled_desc'] = 'Zobrazuje postavu tútora v laboratóriách. V testoch iba ak učiteľ povolí nápovedu pri konkrétnej otázke. Predvolene vypnuté.';
+$string['expand'] = 'Rozbaliť tlačidlo';
+$string['fallback1'] = 'Prečítajte si zadanie ešte raz. Čo má program robiť a čo robí teraz? Povedzte to jednou vetou.';
+$string['fallback2'] = 'Spustite program s veľmi malým príkladom a porovnajte výsledok s očakávaním. Prvé miesto, kde sa líšia, treba skontrolovať.';
+$string['fallback3'] = 'Prejdite program riadok po riadku s tým malým príkladom a zapíšte si hodnotu každej premennej po každom riadku. Riadok, po ktorom hodnota nezodpovedá očakávaniu, treba upraviť.';
+$string['followup'] = 'Položiť doplňujúcu otázku';
+$string['followup_placeholder'] = 'Položte krátku otázku k tejto nápovede...';
+$string['labtutor:ask'] = 'Požiadať laboratórneho tútora o nápovedu';
+$string['levelbadge'] = 'Nápoveda {$a->level} z {$a->max}';
+$string['limit'] = 'Požiadaviek za hodinu';
+$string['limit_desc'] = 'Maximálny počet AI požiadaviek jedného používateľa za hodinu (0: bez obmedzenia).';
+$string['limitreached'] = 'Za poslednú hodinu ste požiadali o {$a} nápovied, čo je povolené maximum. Skúste to neskôr.';
+$string['morehelp'] = 'Viac pomoci';
+$string['name'] = 'Meno tútora';
+$string['name_desc'] = 'Meno zobrazené na tlačidle tútora a v bubline.';
+$string['pluginname'] = 'Laboratórny tútor';
+$string['privacy:metadata'] = 'Laboratórny tútor sám neukladá žiadne údaje. Pri odpovedi pomocou AI webu sa zadanie a práca študenta odosielajú poskytovateľovi AI a požiadavku zaznamenáva AI subsystém Moodlu.';
+$string['send'] = 'Opýtať sa';
+$string['typing'] = 'Premýšľa';
+$string['useai'] = 'Používať AI tohto webu';
+$string['useai_desc'] = 'S poskytovateľom AI webu (Správa stránok, Všeobecné, AI) tútor odpovedá na otázky študenta k jeho práci. Bez neho alebo pri vypnutí dáva tútor nápovedy len podľa pravidiel.';

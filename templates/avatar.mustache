@@ -17,7 +17,8 @@
 {{!
     @template local_labtutor/avatar
 
-    The tutor of a lab: a button with the character, and a panel with a speech bubble that opens under it.
+    The tutor of a lab: a floating translucent chatbot pill and a glass popover chat card with progressive hints,
+    quick-ask chips and optional in-session follow-up questions.
 
     Context variables required for this template:
     * name - the name of the tutor
@@ -30,36 +31,58 @@
     }
 }}
 <div class="local_labtutor" data-region="labtutor">
-    <button type="button" class="btn btn-outline-secondary btn-sm local_labtutor-open" data-action="open"
-            aria-expanded="false">
-        {{> local_labtutor/tesla}}
-        <span>{{#str}} ask, local_labtutor, {{name}} {{/str}}</span>
-    </button>
+    <div class="local_labtutor-launcher">
+        <button type="button" class="btn btn-sm local_labtutor-open" data-action="open"
+                aria-expanded="false" aria-label="{{#str}} ask, local_labtutor, {{name}} {{/str}}">
+            {{> local_labtutor/tesla}}
+            <span class="local_labtutor-open-label">{{#str}} ask, local_labtutor, {{name}} {{/str}}</span>
+        </button>
+        <button type="button" class="btn btn-sm local_labtutor-compact-toggle" data-action="compact"
+                title="{{#str}} compact, local_labtutor {{/str}}"
+                aria-label="{{#str}} compact, local_labtutor {{/str}}">
+            <span aria-hidden="true">&minus;</span>
+        </button>
+    </div>
     <div class="local_labtutor-panel" data-region="panel" data-state="idle" role="region"
          aria-label="{{#str}} avatarlabel, local_labtutor, {{name}} {{/str}}" hidden>
         <div class="local_labtutor-panel-head">
             {{> local_labtutor/tesla}}
-            <strong>{{name}}</strong>
-            <button type="button" class="btn btn-link btn-sm ms-auto" data-action="close">
+            <div class="local_labtutor-head-meta">
+                <strong>{{name}}</strong>
+                <span class="local_labtutor-level" data-region="level" hidden></span>
+            </div>
+            <button type="button" class="btn btn-link btn-sm ms-auto local_labtutor-close" data-action="close">
                 {{#str}} close, local_labtutor {{/str}}
             </button>
         </div>
         <div class="local_labtutor-bubble" data-region="bubble" aria-live="polite"></div>
+        <div class="local_labtutor-chips" data-region="chips" hidden>
+            <button type="button" class="local_labtutor-chip" data-chip="error">
+                {{#str}} chip_error, local_labtutor {{/str}}
+            </button>
+            <button type="button" class="local_labtutor-chip" data-chip="example">
+                {{#str}} chip_example, local_labtutor {{/str}}
+            </button>
+            <button type="button" class="local_labtutor-chip" data-chip="check">
+                {{#str}} chip_check, local_labtutor {{/str}}
+            </button>
+        </div>
         <form class="local_labtutor-followup" data-region="followup" hidden>
             <label class="sr-only visually-hidden" for="{{inputid}}">
                 {{#str}} followup, local_labtutor {{/str}}
             </label>
-            <input type="text" id="{{inputid}}" class="form-control form-control-sm" data-region="question"
-                   maxlength="300" placeholder="{{#str}} followup_placeholder, local_labtutor {{/str}}">
-            <button type="submit" class="btn btn-outline-primary btn-sm" data-action="send">
+            <input type="text" id="{{inputid}}" class="form-control form-control-sm local_labtutor-input"
+                   data-region="question" maxlength="300"
+                   placeholder="{{#str}} followup_placeholder, local_labtutor {{/str}}">
+            <button type="submit" class="btn btn-primary btn-sm local_labtutor-send" data-action="send">
                 {{#str}} send, local_labtutor {{/str}}
             </button>
         </form>
         <div class="local_labtutor-actions">
-            <button type="button" class="btn btn-secondary btn-sm" data-action="more" hidden>
+            <button type="button" class="btn btn-secondary btn-sm local_labtutor-more" data-action="more" hidden>
                 {{#str}} morehelp, local_labtutor {{/str}}
             </button>
-            <small class="text-muted" data-region="disclosure"></small>
+            <small class="text-muted local_labtutor-disclosure" data-region="disclosure"></small>
         </div>
     </div>
 </div>

@@ -1,4 +1,4 @@
-/* The lab tutor: floating translucent chatbot pill and glass popover card in the bottom-right corner. */
+/* The lab tutor: floating translucent chatbot pill and glass popover chat card in the bottom-right corner. */
 .local_labtutor-host {
     bottom: 4.5rem;
     pointer-events: none;
@@ -25,10 +25,16 @@
     --labtutor-ring-celebrate: #198754;
     --labtutor-ring-warn: #d97706;
     --labtutor-glass: rgba(255, 255, 255, 0.78);
-    --labtutor-glass-panel: rgba(255, 255, 255, 0.84);
+    --labtutor-glass-panel: rgba(255, 255, 255, 0.86);
     --labtutor-glass-border: rgba(15, 23, 42, 0.14);
     --labtutor-glass-text: #0f172a;
-    --labtutor-bubble-bg: rgba(15, 23, 42, 0.05);
+    --labtutor-bubble-bg: rgba(15, 23, 42, 0.055);
+    --labtutor-user-bg: rgba(13, 110, 253, 0.13);
+    --labtutor-user-border: rgba(13, 110, 253, 0.25);
+    --labtutor-chip-bg: rgba(15, 23, 42, 0.05);
+    --labtutor-chip-hover: rgba(13, 110, 253, 0.14);
+    --labtutor-badge-bg: rgba(13, 110, 253, 0.12);
+    --labtutor-badge-text: #0a58ca;
     align-items: flex-end;
     display: flex;
     flex-direction: column-reverse;
@@ -47,10 +53,22 @@
     --labtutor-eye: #14171c;
     --labtutor-mouth: #a65c49;
     --labtutor-glass: rgba(24, 28, 38, 0.78);
-    --labtutor-glass-panel: rgba(24, 28, 38, 0.86);
+    --labtutor-glass-panel: rgba(24, 28, 38, 0.88);
     --labtutor-glass-border: rgba(241, 245, 249, 0.18);
     --labtutor-glass-text: #f1f5f9;
     --labtutor-bubble-bg: rgba(255, 255, 255, 0.08);
+    --labtutor-user-bg: rgba(59, 130, 246, 0.24);
+    --labtutor-user-border: rgba(96, 165, 250, 0.38);
+    --labtutor-chip-bg: rgba(255, 255, 255, 0.08);
+    --labtutor-chip-hover: rgba(59, 130, 246, 0.25);
+    --labtutor-badge-bg: rgba(59, 130, 246, 0.22);
+    --labtutor-badge-text: #93c5fd;
+}
+
+.local_labtutor-launcher {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.3rem;
 }
 
 .local_labtutor-open {
@@ -77,12 +95,46 @@
     transform: translateY(-2px);
 }
 
+.local_labtutor-compact-toggle {
+    align-items: center;
+    backdrop-filter: blur(12px);
+    background: var(--labtutor-glass);
+    border: 1px solid var(--labtutor-glass-border);
+    border-radius: 50%;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+    color: var(--labtutor-glass-text);
+    display: inline-flex;
+    font-size: 0.85rem;
+    height: 1.65rem;
+    justify-content: center;
+    line-height: 1;
+    opacity: 0.72;
+    padding: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    width: 1.65rem;
+}
+
+.local_labtutor-compact-toggle:hover,
+.local_labtutor-compact-toggle:focus-visible {
+    color: var(--labtutor-glass-text);
+    opacity: 1;
+    transform: scale(1.06);
+}
+
+.local_labtutor.is-compact .local_labtutor-open {
+    padding: 0.32rem;
+}
+
+.local_labtutor.is-compact .local_labtutor-open-label {
+    display: none;
+}
+
 .local_labtutor-face {
     border-radius: 50%;
     flex: none;
-    height: 1.9rem;
+    height: 1.95rem;
     transition: box-shadow 0.2s ease, transform 0.2s ease;
-    width: 1.9rem;
+    width: 1.95rem;
 }
 
 .local_labtutor-bg {
@@ -121,17 +173,19 @@
 }
 
 .local_labtutor-panel {
-    backdrop-filter: blur(16px);
+    animation: local-labtutor-appear 0.2s ease-out;
+    backdrop-filter: blur(18px);
     background: var(--labtutor-glass-panel);
     border: 1px solid var(--labtutor-glass-border);
     border-radius: 1rem;
     box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18);
     color: var(--labtutor-glass-text);
+    display: flex;
+    flex-direction: column;
     max-height: calc(100vh - 9rem);
     max-width: calc(100vw - 1.5rem);
-    overflow-y: auto;
     padding: 0.75rem 0.9rem;
-    width: 23rem;
+    width: 24rem;
 }
 
 .local_labtutor-panel[hidden] {
@@ -140,8 +194,31 @@
 
 .local_labtutor-panel-head {
     align-items: center;
+    border-bottom: 1px solid var(--labtutor-glass-border);
     display: flex;
-    gap: 0.5rem;
+    gap: 0.55rem;
+    padding-bottom: 0.5rem;
+}
+
+.local_labtutor-head-meta {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    line-height: 1.2;
+}
+
+.local_labtutor-level {
+    background: var(--labtutor-badge-bg);
+    border-radius: 9999px;
+    color: var(--labtutor-badge-text);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.1rem 0.5rem;
+}
+
+.local_labtutor-level[hidden] {
+    display: none;
 }
 
 .local_labtutor-panel-head .local_labtutor-face {
@@ -165,6 +242,148 @@
 
 .local_labtutor-panel[data-state="warn"] .local_labtutor-panel-head .local_labtutor-face {
     box-shadow: 0 0 0 2px var(--labtutor-ring-warn);
+}
+
+.local_labtutor-bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0.55rem 0;
+    max-height: 16rem;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+    padding-right: 0.15rem;
+}
+
+.local_labtutor-msg {
+    animation: local-labtutor-appear 0.18s ease-out;
+    border-radius: 0.8rem;
+    font-size: 0.91rem;
+    line-height: 1.45;
+    max-width: 94%;
+    padding: 0.5rem 0.75rem;
+    white-space: pre-wrap;
+}
+
+.local_labtutor-msg-tutor {
+    align-self: flex-start;
+    background: var(--labtutor-bubble-bg);
+    border-bottom-left-radius: 0.25rem;
+}
+
+.local_labtutor-msg-student {
+    align-self: flex-end;
+    background: var(--labtutor-user-bg);
+    border: 1px solid var(--labtutor-user-border);
+    border-bottom-right-radius: 0.25rem;
+}
+
+.local_labtutor-extra {
+    border-top: 1px solid var(--labtutor-glass-border);
+    font-size: 0.84rem;
+    margin-top: 0.45rem;
+    padding-top: 0.4rem;
+}
+
+.local_labtutor-dots {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.28rem;
+    min-height: 1.2rem;
+}
+
+.local_labtutor-dot {
+    animation: local-labtutor-bounce 1.1s infinite ease-in-out;
+    background: currentcolor;
+    border-radius: 50%;
+    height: 0.36rem;
+    opacity: 0.45;
+    width: 0.36rem;
+}
+
+.local_labtutor-dot:nth-child(2) {
+    animation-delay: 0.18s;
+}
+
+.local_labtutor-dot:nth-child(3) {
+    animation-delay: 0.36s;
+}
+
+.local_labtutor-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+}
+
+.local_labtutor-chips[hidden] {
+    display: none;
+}
+
+.local_labtutor-chip {
+    background: var(--labtutor-chip-bg);
+    border: 1px solid var(--labtutor-glass-border);
+    border-radius: 9999px;
+    color: var(--labtutor-glass-text);
+    cursor: pointer;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    padding: 0.25rem 0.6rem;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.local_labtutor-chip:hover,
+.local_labtutor-chip:focus-visible {
+    background: var(--labtutor-chip-hover);
+    transform: translateY(-1px);
+}
+
+.local_labtutor-followup {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0.2rem 0 0.5rem;
+}
+
+.local_labtutor-followup[hidden] {
+    display: none;
+}
+
+.local_labtutor-input {
+    border-radius: 9999px;
+}
+
+.local_labtutor-send {
+    border-radius: 9999px;
+    flex: none;
+    padding: 0.25rem 0.75rem;
+}
+
+.local_labtutor-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.local_labtutor-more {
+    border-radius: 9999px;
+}
+
+.local_labtutor-disclosure {
+    font-size: 0.76rem;
+    line-height: 1.3;
+}
+
+@keyframes local-labtutor-appear {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes local-labtutor-pulse {
@@ -194,32 +413,18 @@
     }
 }
 
-.local_labtutor-bubble {
-    background: var(--labtutor-bubble-bg);
-    border-radius: 0.75rem;
-    font-size: 0.92rem;
-    line-height: 1.45;
-    margin: 0.55rem 0;
-    overflow-wrap: anywhere;
-    padding: 0.55rem 0.75rem;
-    white-space: pre-wrap;
-}
+@keyframes local-labtutor-bounce {
+    0%,
+    80%,
+    100% {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
 
-.local_labtutor-followup {
-    display: flex;
-    gap: 0.4rem;
-    margin: 0.5rem 0;
-}
-
-.local_labtutor-followup[hidden] {
-    display: none;
-}
-
-.local_labtutor-actions {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    40% {
+        opacity: 0.95;
+        transform: translateY(-3px);
+    }
 }
 
 @media (max-width: 576px) {
@@ -231,7 +436,12 @@
 
 @media (prefers-reduced-motion: reduce) {
     .local_labtutor-open,
+    .local_labtutor-compact-toggle,
     .local_labtutor-face,
+    .local_labtutor-panel,
+    .local_labtutor-msg,
+    .local_labtutor-chip,
+    .local_labtutor-dot,
     .local_labtutor-panel[data-state="thinking"] .local_labtutor-panel-head .local_labtutor-face,
     .local_labtutor-panel[data-state="celebrate"] .local_labtutor-panel-head .local_labtutor-face {
         animation: none;
@@ -242,13 +452,15 @@
 
 @media (prefers-contrast: more) {
     .local_labtutor-open,
+    .local_labtutor-compact-toggle,
     .local_labtutor-panel {
         backdrop-filter: none;
         background: var(--bs-body-bg, #fff);
         border: 2px solid currentcolor;
     }
 
-    .local_labtutor-bubble {
+    .local_labtutor-msg,
+    .local_labtutor-chip {
         border: 2px solid currentcolor;
     }
 

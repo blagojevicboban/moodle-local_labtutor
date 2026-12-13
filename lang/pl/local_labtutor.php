@@ -1,0 +1,66 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings of local_labtutor, pl.
+ *
+ * @package    local_labtutor
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aifailed'] = 'AI nie mogło odpowiedzieć: {$a}';
+$string['aioff'] = 'Pomoc AI nie jest tutaj dostępna.';
+$string['aipolicy'] = 'Najpierw zaakceptuj politykę AI tej witryny.';
+$string['ask'] = 'Zapytaj: {$a}';
+$string['asking'] = '{$a} myśli...';
+$string['avatarlabel'] = 'Tutor {$a}';
+$string['cachedef_requests'] = 'Zapytania do tutora w ostatniej godzinie';
+$string['chip_check'] = 'Co sprawdzić najpierw?';
+$string['chip_error'] = 'Wyjaśnij błąd';
+$string['chip_example'] = 'Mały przykład testowy';
+$string['close'] = 'Zamknij';
+$string['compact'] = 'Zmniejsz przycisk';
+$string['courselimit'] = 'Zapytań na kurs na godzinę';
+$string['courselimit_desc'] = 'Maksymalna liczba zapytań AI wszystkich użytkowników w jednym kursie na godzinę (0: bez limitu). Każda podpowiedź AI wywołuje dostawcę AI witryny i może generować koszty; ustaw limity na użytkownika i na kurs.';
+$string['courselimitreached'] = 'Ten kurs osiągnął limit {$a} podpowiedzi w ostatniej godzinie. Spróbuj ponownie później.';
+$string['disclosure'] = 'Tutor AI inspirowany Nikolą Teslą. Daje podpowiedzi, nie gotowe rozwiązania, i może się mylić.';
+$string['disclosure_rules'] = 'Tutor inspirowany Nikolą Teslą. Daje podpowiedzi oparte na regułach, bez AI, i może się mylić.';
+$string['emptywork'] = 'Najpierw napisz lub zbuduj coś, a potem poproś o podpowiedź.';
+$string['enabled'] = 'Włącz tutora';
+$string['enabled_desc'] = 'Wyświetla postać tutora w laboratoriach. W quizach tylko wtedy, gdy nauczyciel włączy opcję w pytaniu. Domyślnie wyłączone.';
+$string['expand'] = 'Rozwiń przycisk';
+$string['fallback1'] = 'Przeczytaj zadanie jeszcze raz. Co program powinien robić, a co robi teraz? Powiedz to jednym zdaniem.';
+$string['fallback2'] = 'Uruchom program na bardzo małym przykładzie i porównaj wynik z oczekiwanym. Pierwsze miejsce, gdzie się różnią, wymaga sprawdzenia.';
+$string['fallback3'] = 'Przejdź przez program linia po linii na tym małym przykładzie i zapisuj wartość każdej zmiennej po każdej linii. Linia, po której wartość nie zgadza się z oczekiwaną, wymaga zmiany.';
+$string['followup'] = 'Zadaj dodatkowe pytanie';
+$string['followup_placeholder'] = 'Zadaj krótkie pytanie o tę podpowiedź...';
+$string['labtutor:ask'] = 'Poproś tutora laboratorium o podpowiedź';
+$string['levelbadge'] = 'Podpowiedź {$a->level} z {$a->max}';
+$string['limit'] = 'Zapytań na godzinę';
+$string['limit_desc'] = 'Maksymalna liczba zapytań AI jednego użytkownika w ciągu godziny (0: bez limitu).';
+$string['limitreached'] = 'Poproszono o {$a} podpowiedzi w ostatniej godzinie, co jest dozwolonym maksimum. Spróbuj ponownie później.';
+$string['morehelp'] = 'Więcej pomocy';
+$string['name'] = 'Imię tutora';
+$string['name_desc'] = 'Imię wyświetlane na przycisku tutora i w dymku.';
+$string['pluginname'] = 'Tutor laboratorium';
+$string['privacy:metadata'] = 'Tutor laboratorium sam nie przechowuje żadnych danych. Gdy odpowiada AI witryny, treść zadania i praca ucznia są wysyłane do dostawcy AI, a zapytanie rejestruje podsystem AI Moodle.';
+$string['send'] = 'Zapytaj';
+$string['typing'] = 'Myśli';
+$string['useai'] = 'Użyj AI witryny';
+$string['useai_desc'] = 'Z dostawcą AI witryny (Administracja witryny, Ogólne, AI) tutor odpowiada na pytania o pracę ucznia. Bez niego lub po wyłączeniu daje tylko podpowiedzi oparte na regułach.';

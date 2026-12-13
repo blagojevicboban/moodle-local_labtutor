@@ -1,0 +1,66 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings of local_labtutor, hr.
+ *
+ * @package    local_labtutor
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aifailed'] = 'Umjetna inteligencija nije mogla odgovoriti: {$a}';
+$string['aioff'] = 'AI pomoć ovdje nije dostupna.';
+$string['aipolicy'] = 'Prvo prihvatite politiku umjetne inteligencije web-mjesta.';
+$string['ask'] = 'Pitaj: {$a}';
+$string['asking'] = '{$a} razmišlja...';
+$string['avatarlabel'] = 'Tutor {$a}';
+$string['cachedef_requests'] = 'Zahtjevi tutoru u posljednjem satu';
+$string['chip_check'] = 'Što prvo provjeriti?';
+$string['chip_error'] = 'Objasni pogrešku';
+$string['chip_example'] = 'Mali testni primjer';
+$string['close'] = 'Zatvori';
+$string['compact'] = 'Smanji gumb';
+$string['courselimit'] = 'Zahtjeva po kolegiju na sat';
+$string['courselimit_desc'] = 'Najviše AI zahtjeva svih korisnika u jednom kolegiju u jednom satu (0: bez ograničenja). Svaki AI nagovještaj poziva AI pružatelja web-mjesta i može stvarati trošak; postavite ograničenja po korisniku i po kolegiju.';
+$string['courselimitreached'] = 'Ovaj kolegij dosegnuo je ograničenje od {$a} nagovještaja u posljednjem satu. Pokušajte kasnije.';
+$string['disclosure'] = 'AI tutor po uzoru na Nikolu Teslu. Daje nagovještaje, ne rješenja, i može pogriješiti.';
+$string['disclosure_rules'] = 'Tutor po uzoru na Nikolu Teslu. Daje nagovještaje po pravilima, bez umjetne inteligencije, i može pogriješiti.';
+$string['emptywork'] = 'Prvo napišite ili izradite nešto, pa onda zatražite nagovještaj.';
+$string['enabled'] = 'Omogući tutora';
+$string['enabled_desc'] = 'Prikazuje lik tutora u laboratorijima. U testovima samo kad nastavnik uključi opciju po pitanju. Zadano isključeno.';
+$string['expand'] = 'Proširi gumb';
+$string['fallback1'] = 'Pročitajte zadatak još jednom. Što program treba raditi, a što radi sada? Recite to u jednoj rečenici.';
+$string['fallback2'] = 'Pokrenite program s vrlo malim primjerom i usporedite rezultat s očekivanim. Prvo mjesto na kojem se razlikuju je mjesto koje treba provjeriti.';
+$string['fallback3'] = 'Prođite kroz program redak po redak s tim malim primjerom i zapišite vrijednost svake varijable nakon svakog retka. Redak nakon kojeg vrijednost nije očekivana treba izmijeniti.';
+$string['followup'] = 'Postavite dodatno pitanje';
+$string['followup_placeholder'] = 'Postavite kratko pitanje o ovom nagovještaju...';
+$string['labtutor:ask'] = 'Pitaj tutora laboratorija za nagovještaj';
+$string['levelbadge'] = 'Nagovještaj {$a->level} od {$a->max}';
+$string['limit'] = 'Zahtjeva na sat';
+$string['limit_desc'] = 'Najviše AI zahtjeva koje jedan korisnik može poslati u jednom satu (0: bez ograničenja).';
+$string['limitreached'] = 'Zatražili ste {$a} nagovještaja u posljednjem satu, što je najviše dopušteno. Pokušajte kasnije.';
+$string['morehelp'] = 'Više pomoći';
+$string['name'] = 'Ime tutora';
+$string['name_desc'] = 'Ime koje se prikazuje na gumbu tutora i u oblačiću.';
+$string['pluginname'] = 'Tutor laboratorija';
+$string['privacy:metadata'] = 'Tutor laboratorija sam ne pohranjuje podatke. Kada odgovara umjetna inteligencija web-mjesta, zadatak i rad učenika šalju se pružatelju, a zahtjev bilježi AI podsustav Moodlea.';
+$string['send'] = 'Pitaj';
+$string['typing'] = 'Razmišlja';
+$string['useai'] = 'Koristi umjetnu inteligenciju web-mjesta';
+$string['useai_desc'] = 'Uz AI pružatelja web-mjesta (Administracija web-mjesta, Općenito, AI) tutor odgovara na pitanja učenika o radu. Bez njega ili kada je isključeno, tutor daje nagovještaje samo po pravilima.';

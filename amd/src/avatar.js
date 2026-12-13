@@ -14,10 +14,11 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The tutor of a lab: a button with the character that opens a speech bubble with a hint. A lab mounts it next to its
- * work area and tells it how to read the exercise, the student's work and the messages of the lab. Help comes in three
- * levels (a question, the place, what to change) and never as a finished solution. With an AI provider of the site the
- * hint comes from the AI; without one, or when it fails, from rules (a generic hint and what the lab itself can explain).
+ * The tutor of a lab: a floating translucent chatbot pill and popover card that gives progressive hints. A lab mounts
+ * it next to its work area and tells it how to read the exercise, the student's work and the messages of the lab. Help
+ * comes in three levels (a question, the place, what to change) and never as a finished solution. With an AI provider
+ * of the site the hint comes from the AI; without one, or when it fails, from rules (a generic hint and what the lab
+ * itself can explain).
  *
  * @module     local_labtutor/avatar
  * @copyright  2026 Boban Blagojević
@@ -28,12 +29,16 @@ import CustomEvents from 'core/custom_interaction_events';
 import ModalEvents from 'core/modal_events';
 import PolicyModal from 'core_ai/policymodal';
 import Templates from 'core/templates';
-import {getStrings} from 'core/str';
+import {getString, getStrings} from 'core/str';
 
 const COMPONENT = 'local_labtutor';
 const MAX_LEVEL = 3;
 const MAX_HISTORY_TURNS = 4;
-const KEYS = ['asking', 'disclosure', 'disclosure_rules', 'emptywork', 'fallback1', 'fallback2', 'fallback3'];
+const COMPACT_KEY = 'local_labtutor_compact';
+const KEYS = [
+    'asking', 'compact', 'disclosure', 'disclosure_rules', 'emptywork', 'expand',
+    'fallback1', 'fallback2', 'fallback3', 'typing',
+];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
 const RULES_AFTER = ['aioff', 'aifailed'];
@@ -72,20 +77,78 @@ const loadStrings = async(name) => {
 };
 
 /**
- * Show a text in the bubble, and optionally an element (an explanation of the lab) under it.
+ * Read saved compact mode preference from localStorage safely.
  *
- * @param {HTMLElement} bubble
+ * @returns {boolean}
+ */
+const readCompact = () => {
+    try {
+        return window.localStorage.getItem(COMPACT_KEY) === '1';
+    } catch (e) {
+        return false;
+    }
+};
+
+/**
+ * Persist compact mode preference in localStorage safely.
+ *
+ * @param {boolean} compact
+ */
+const saveCompact = (compact) => {
+    try {
+        window.localStorage.setItem(COMPACT_KEY, compact ? '1' : '0');
+    } catch (e) {
+        // Ignore storage errors in private mode.
+    }
+};
+
+/**
+ * Append a message bubble to the chat thread and scroll to the latest message.
+ *
+ * @param {HTMLElement} thread
+ * @param {string} role 'tutor' or 'student'
  * @param {string} text
  * @param {?HTMLElement} [extra]
+ * @returns {HTMLElement}
  */
-const say = (bubble, text, extra = null) => {
+const appendMessage = (thread, role, text, extra = null) => {
+    const msg = document.createElement('div');
+    msg.className = `local_labtutor-msg local_labtutor-msg-${role}`;
     const p = document.createElement('p');
     p.className = 'mb-0';
     p.textContent = text;
-    bubble.replaceChildren(p);
+    msg.append(p);
     if (extra) {
-        bubble.append(extra);
+        extra.classList.add('local_labtutor-extra');
+        msg.append(extra);
     }
+    thread.append(msg);
+    thread.scrollTop = thread.scrollHeight;
+    return msg;
+};
+
+/**
+ * Append a 3-dot typing indicator to the chat thread while waiting for an answer.
+ *
+ * @param {HTMLElement} thread
+ * @param {string} label accessible label
+ * @returns {HTMLElement}
+ */
+const appendTyping = (thread, label) => {
+    const msg = document.createElement('div');
+    msg.className = 'local_labtutor-msg local_labtutor-msg-tutor';
+    const dots = document.createElement('span');
+    dots.className = 'local_labtutor-dots';
+    dots.setAttribute('aria-label', label);
+    for (let i = 0; i < 3; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'local_labtutor-dot';
+        dots.append(dot);
+    }
+    msg.append(dots);
+    thread.append(msg);
+    thread.scrollTop = thread.scrollHeight;
+    return msg;
 };
 
 /**
@@ -122,11 +185,15 @@ export const mount = async(host, {
         host.append(wrapper);
     }
 
+    const root = wrapper.querySelector('[data-region="labtutor"]');
     const openButton = wrapper.querySelector('[data-action="open"]');
+    const compactButton = wrapper.querySelector('[data-action="compact"]');
     const panel = wrapper.querySelector('[data-region="panel"]');
     const bubble = wrapper.querySelector('[data-region="bubble"]');
+    const levelBadge = wrapper.querySelector('[data-region="level"]');
     const moreButton = wrapper.querySelector('[data-action="more"]');
     const disclosure = wrapper.querySelector('[data-region="disclosure"]');
+    const chipsBar = wrapper.querySelector('[data-region="chips"]');
     const followupForm = wrapper.querySelector('[data-region="followup"]');
     const questionInput = wrapper.querySelector('[data-region="question"]');
     const sendButton = wrapper.querySelector('[data-action="send"]');
@@ -134,10 +201,34 @@ export const mount = async(host, {
     let lastWork = null;
     let busy = false;
     let history = [];
+    let compact = readCompact();
+
+    const applyCompact = (value) => {
+        compact = value;
+        root.classList.toggle('is-compact', compact);
+        const label = compact ? s.expand : s.compact;
+        compactButton.title = label;
+        compactButton.setAttribute('aria-label', label);
+        compactButton.firstElementChild.textContent = compact ? '+' : '\u2212';
+    };
+    applyCompact(compact);
 
     const setOpen = (open) => {
         panel.hidden = !open;
         openButton.setAttribute('aria-expanded', String(open));
+    };
+
+    const setState = (state) => {
+        panel.dataset.state = state;
+    };
+
+    const updateLevelBadge = async() => {
+        if (level <= 0) {
+            levelBadge.hidden = true;
+            return;
+        }
+        levelBadge.textContent = await getString('levelbadge', COMPONENT, {level, max: MAX_LEVEL});
+        levelBadge.hidden = false;
     };
 
     const entry = {host, wrapper, setOpen};
@@ -147,10 +238,6 @@ export const mount = async(host, {
     }
     host.addEventListener('pointerdown', () => activate(entry));
     host.addEventListener('focusin', () => activate(entry));
-
-    const setState = (state) => {
-        panel.dataset.state = state;
-    };
 
     const formatHistory = () => history.map((t) => `Student: ${t.q}\nTutor: ${t.a}`).join('\n');
 
@@ -164,30 +251,41 @@ export const mount = async(host, {
     const moodFor = (text, problem) => (!problem && /\b(correct|tačno|тачно|bravo|odlično|одлично)\b/i.test(text)
         ? 'celebrate' : 'hint');
 
-    /** The hint from rules: a generic one for the level, and what the lab can explain about its messages. */
-    const fromRules = async() => {
+    const showInteractiveAi = (visible) => {
+        followupForm.hidden = !visible;
+        chipsBar.hidden = !visible;
+    };
+
+    /**
+     * The hint from rules: a generic one for the level, and what the lab can explain about its messages.
+     *
+     * @param {HTMLElement} typingEl
+     */
+    const fromRules = async(typingEl) => {
         let extra = null;
         try {
             extra = explain ? await explain() : null;
         } catch (e) {
             extra = null;
         }
-        say(bubble, s[`fallback${level}`], extra);
+        typingEl.remove();
+        appendMessage(bubble, 'tutor', s[`fallback${level}`], extra);
         disclosure.textContent = s.disclosure_rules;
-        followupForm.hidden = true;
+        showInteractiveAi(false);
         setState('hint');
     };
 
-    const fromAi = async(work, question = '') => {
+    const fromAi = async(work, question, typingEl) => {
         const problem = getProblem();
         const args = {
             contextid, kind, level, lang: lang(), task: getTask(), work, problem, questionid,
             question, history: formatHistory(),
         };
         const result = await Ajax.call([{methodname: 'local_labtutor_ask', args}])[0];
-        say(bubble, result.text);
+        typingEl.remove();
+        appendMessage(bubble, 'tutor', result.text);
         disclosure.textContent = s.disclosure;
-        followupForm.hidden = false;
+        showInteractiveAi(true);
         setState(moodFor(result.text, problem));
         recordTurn(question || `Level ${level} hint`, result.text);
     };
@@ -205,7 +303,30 @@ export const mount = async(host, {
                 openButton.focus();
             }
         });
-        bubble.replaceChildren();
+    };
+
+    const rollbackLevel = (question) => {
+        if (!question) {
+            level = Math.max(0, level - 1);
+        }
+    };
+
+    const handleAiError = async(e, question, typingEl) => {
+        if (e && e.errorcode === 'aipolicy') {
+            typingEl.remove();
+            rollbackLevel(question);
+            await handlePolicy(() => ask(question));
+            return true;
+        }
+        if (!e || !RULES_AFTER.includes(e.errorcode)) {
+            typingEl.remove();
+            appendMessage(bubble, 'tutor', (e && e.message) || String(e));
+            setState('warn');
+            rollbackLevel(question);
+            return true;
+        }
+        await fromRules(typingEl);
+        return false;
     };
 
     const ask = async(question = '') => {
@@ -214,10 +335,12 @@ export const mount = async(host, {
         }
         const work = (getWork() || '').trim();
         if (!work) {
-            say(bubble, s.emptywork);
+            bubble.replaceChildren();
+            appendMessage(bubble, 'tutor', s.emptywork);
             disclosure.textContent = '';
             moreButton.hidden = true;
-            followupForm.hidden = true;
+            showInteractiveAi(false);
+            levelBadge.hidden = true;
             setState('warn');
             return;
         }
@@ -225,43 +348,34 @@ export const mount = async(host, {
         moreButton.disabled = true;
         sendButton.disabled = true;
         if (work !== lastWork) {
-            // New work: start again with the lightest help and a fresh session history.
             level = 0;
             history = [];
             lastWork = work;
+            bubble.replaceChildren();
         }
-        if (!question) {
+        if (question) {
+            appendMessage(bubble, 'student', question);
+            if (level === 0) {
+                level = 1;
+            }
+        } else {
             level = Math.min(level + 1, MAX_LEVEL);
-        } else if (level === 0) {
-            level = 1;
         }
         setState('thinking');
-        say(bubble, s.asking);
+        const typingEl = appendTyping(bubble, s.typing);
         try {
             if (ai) {
                 try {
-                    await fromAi(work, question);
+                    await fromAi(work, question, typingEl);
                 } catch (e) {
-                    if (e && e.errorcode === 'aipolicy') {
-                        if (!question) {
-                            level = Math.max(0, level - 1);
-                        }
-                        await handlePolicy(() => ask(question));
+                    if (await handleAiError(e, question, typingEl)) {
                         return;
                     }
-                    if (!e || !RULES_AFTER.includes(e.errorcode)) {
-                        say(bubble, (e && e.message) || String(e));
-                        setState('warn');
-                        if (!question) {
-                            level = Math.max(0, level - 1);
-                        }
-                        return;
-                    }
-                    await fromRules();
                 }
             } else {
-                await fromRules();
+                await fromRules(typingEl);
             }
+            await updateLevelBadge();
             moreButton.hidden = level >= MAX_LEVEL;
         } finally {
             busy = false;
@@ -281,6 +395,10 @@ export const mount = async(host, {
             setOpen(false);
         }
     });
+    compactButton.addEventListener('click', () => {
+        applyCompact(!compact);
+        saveCompact(compact);
+    });
     wrapper.querySelector('[data-action="close"]').addEventListener('click', () => {
         setOpen(false);
         openButton.focus();
@@ -292,6 +410,13 @@ export const mount = async(host, {
         }
     });
     moreButton.addEventListener('click', () => ask());
+    chipsBar.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-chip]');
+        if (!chip || busy) {
+            return;
+        }
+        ask(chip.textContent.trim());
+    });
     followupForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const q = questionInput.value.trim();

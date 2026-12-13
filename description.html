@@ -15,7 +15,8 @@
     <li><strong>Opt-in quiz support:</strong> teachers can now allow the tutor on individual Algorithm quiz questions using the question's AI hints option; in all other quiz questions the tutor stays completely off and nothing is loaded or sent.</li>
     <li><strong>Smarter hint levels:</strong> closing and reopening the speech bubble without changing the work keeps the current hint level instead of spending a new request, and an empty diagram shows a localised reminder without calling the AI.</li>
     <li><strong>Accessibility and mobile polish:</strong> pressing Escape closes the speech bubble and returns focus to the tutor button, declining the AI policy modal cleanly resets state, and long words wrap safely on narrow phone screens.</li>
-    <li><strong>Custom tutor name and follow-up questions:</strong> changing the tutor name updates the prompt persona too, and students can ask short follow-up questions with in-session history under the same hourly limits.</li>
+    <li><strong>Floating glass chat UI and quick chips:</strong> translucent bottom-right chatbot pill with compact mode, scrollable chat thread with typing indicator and level badge, one-click quick-ask chips, and optional in-session follow-up questions under per-user and per-course hourly limits.</li>
+    <li><strong>Translations:</strong> English, Serbian (Latin and Cyrillic), German, French, Spanish, Italian, Portuguese, Polish, Croatian, Bosnian, Slovenian, Macedonian, Slovak and Czech.</li>
     <li><strong>Security, cost control and themes:</strong> prompt inputs are fenced as untrusted data, administrators can set a per-course hourly limit alongside the per-user limit, and the avatar supports character states, dark theme, high contrast and reduced motion.</li>
   </ul>
 
@@ -42,7 +43,7 @@
   <p>The plugin stores no personal data of its own and implements the Moodle Privacy API null provider. When AI hints are enabled and a student asks for a hint, the exercise text, the student's current work and the lab's error or test messages are sent to the site's configured Moodle AI provider, and the request is recorded by Moodle's core AI subsystem. In quizzes, nothing is loaded or sent unless the teacher explicitly enables AI hints on that question.</p>
 
   <hr>
-  <p>Developed by <strong>Boban Blagojevi&#263;</strong>. Languages: English, Serbian (Latin and Cyrillic).<br>
+  <p>Developed by <strong>Boban Blagojevi&#263;</strong>. Languages: English, Serbian (Latin and Cyrillic), German, French, Spanish, Italian, Portuguese, Polish, Croatian, Bosnian, Slovenian, Macedonian, Slovak and Czech.<br>
     Source, documentation and issue tracker:
     <a href="https://github.com/blagojevicboban/moodle-local_labtutor" target="_blank" rel="noreferrer noopener">github.com/blagojevicboban/moodle-local_labtutor</a><br>
     Licensed under the GNU GPL v3 or later.</p>
