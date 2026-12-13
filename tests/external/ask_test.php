@@ -106,4 +106,28 @@ final class ask_test extends \advanced_testcase {
             \core\di::reset_container();
         }
     }
+
+    /**
+     * Exceeding the per-course hourly limit throws courselimitreached.
+     */
+    public function test_ask_courselimitreached(): void {
+        $this->resetAfterTest();
+        [$context, $user] = $this->setup_student();
+        set_config('enabled', 1, 'local_labtutor');
+        set_config('useai', 1, 'local_labtutor');
+        set_config('limit', 20, 'local_labtutor');
+        set_config('courselimit', 1, 'local_labtutor');
+        $this->stub_ai_available();
+        \core_ai\manager::user_policy_accepted((int) $user->id, $context->id);
+        \local_labtutor\local\tutor::take_course_request(\local_labtutor\local\tutor::course_id($context));
+
+        try {
+            ask::execute($context->id, 'algorithm', 1, '', '', 'READ a', '');
+            $this->fail('Expected moodle_exception for courselimitreached');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('courselimitreached', $e->errorcode);
+        } finally {
+            \core\di::reset_container();
+        }
+    }
 }

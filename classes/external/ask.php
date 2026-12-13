@@ -45,6 +45,8 @@ class ask extends external_api {
             'work' => new external_value(PARAM_RAW, 'The work of the student'),
             'problem' => new external_value(PARAM_RAW, 'Messages of the lab', VALUE_DEFAULT, ''),
             'questionid' => new external_value(PARAM_INT, 'Question id inside a quiz, 0 outside', VALUE_DEFAULT, 0),
+            'question' => new external_value(PARAM_TEXT, 'Optional follow-up question of the student', VALUE_DEFAULT, ''),
+            'history' => new external_value(PARAM_RAW, 'Optional recent conversation history in this session', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -59,6 +61,8 @@ class ask extends external_api {
      * @param string $work
      * @param string $problem
      * @param int $questionid
+     * @param string $question
+     * @param string $history
      * @return array
      */
     public static function execute(
@@ -69,12 +73,14 @@ class ask extends external_api {
         string $task,
         string $work,
         string $problem,
-        int $questionid = 0
+        int $questionid = 0,
+        string $question = '',
+        string $history = ''
     ): array {
         global $USER;
         $params = self::validate_parameters(self::execute_parameters(), ['contextid' => $contextid, 'kind' => $kind,
             'level' => $level, 'lang' => $lang, 'task' => $task, 'work' => $work, 'problem' => $problem,
-            'questionid' => $questionid]);
+            'questionid' => $questionid, 'question' => $question, 'history' => $history]);
         $context = \context::instance_by_id($params['contextid']);
         self::validate_context($context);
         require_capability('local/labtutor:ask', $context);
@@ -90,6 +96,15 @@ class ask extends external_api {
         if (!tutor::take_request((int) $USER->id)) {
             throw new \moodle_exception('limitreached', 'local_labtutor', '', (int) get_config('local_labtutor', 'limit'));
         }
+        $courseid = tutor::course_id($context);
+        if (!tutor::take_course_request($courseid)) {
+            throw new \moodle_exception(
+                'courselimitreached',
+                'local_labtutor',
+                '',
+                (int) get_config('local_labtutor', 'courselimit')
+            );
+        }
         // The international name of the language of the user (Serbian has two scripts).
         $language = get_string('thislanguageint', 'langconfig');
         $scripts = ['sr_lt' => ' (Latin script)', 'sr_cr' => ' (Cyrillic script)'];
@@ -104,7 +119,9 @@ class ask extends external_api {
                 $params['task'],
                 $params['work'],
                 $params['problem'],
-                $language
+                $language,
+                $params['question'],
+                $params['history']
             ),
         );
         try {

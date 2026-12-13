@@ -54,4 +54,11 @@ if ($hassiteconfig) {
         20,
         PARAM_INT
     ));
+    $settings->add(new admin_setting_configtext(
+        'local_labtutor/courselimit',
+        get_string('courselimit', 'local_labtutor'),
+        get_string('courselimit_desc', 'local_labtutor'),
+        200,
+        PARAM_INT
+    ));
 }

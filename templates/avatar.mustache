@@ -21,10 +21,12 @@
 
     Context variables required for this template:
     * name - the name of the tutor
+    * inputid - unique id for the follow-up question input
 
     Example context (json):
     {
-        "name": "Tesla"
+        "name": "Tesla",
+        "inputid": "local_labtutor_q_1"
     }
 }}
 <div class="local_labtutor" data-region="labtutor">
@@ -33,7 +35,7 @@
         {{> local_labtutor/tesla}}
         <span>{{#str}} ask, local_labtutor, {{name}} {{/str}}</span>
     </button>
-    <div class="local_labtutor-panel" data-region="panel" role="region"
+    <div class="local_labtutor-panel" data-region="panel" data-state="idle" role="region"
          aria-label="{{#str}} avatarlabel, local_labtutor, {{name}} {{/str}}" hidden>
         <div class="local_labtutor-panel-head">
             {{> local_labtutor/tesla}}
@@ -43,6 +45,16 @@
             </button>
         </div>
         <div class="local_labtutor-bubble" data-region="bubble" aria-live="polite"></div>
+        <form class="local_labtutor-followup" data-region="followup" hidden>
+            <label class="sr-only visually-hidden" for="{{inputid}}">
+                {{#str}} followup, local_labtutor {{/str}}
+            </label>
+            <input type="text" id="{{inputid}}" class="form-control form-control-sm" data-region="question"
+                   maxlength="300" placeholder="{{#str}} followup_placeholder, local_labtutor {{/str}}">
+            <button type="submit" class="btn btn-outline-primary btn-sm" data-action="send">
+                {{#str}} send, local_labtutor {{/str}}
+            </button>
+        </form>
         <div class="local_labtutor-actions">
             <button type="button" class="btn btn-secondary btn-sm" data-action="more" hidden>
                 {{#str}} morehelp, local_labtutor {{/str}}

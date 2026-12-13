@@ -32,12 +32,14 @@ import {getStrings} from 'core/str';
 
 const COMPONENT = 'local_labtutor';
 const MAX_LEVEL = 3;
+const MAX_HISTORY_TURNS = 4;
 const KEYS = ['asking', 'disclosure', 'disclosure_rules', 'emptywork', 'fallback1', 'fallback2', 'fallback3'];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
 const RULES_AFTER = ['aioff', 'aifailed'];
 
 let strings = null;
+let instanceCount = 0;
 
 /**
  * Strings of the tutor, loaded once.
@@ -94,7 +96,9 @@ export const mount = async(host, {
     const s = await loadStrings(name);
     const wrapper = document.createElement('div');
     wrapper.className = 'local_labtutor-host';
-    const {html, js} = await Templates.renderForPromise('local_labtutor/avatar', {name});
+    instanceCount += 1;
+    const inputid = `local_labtutor_q_${instanceCount}`;
+    const {html, js} = await Templates.renderForPromise('local_labtutor/avatar', {name, inputid});
     Templates.replaceNodeContents(wrapper, html, js);
     if (first) {
         host.prepend(wrapper);
@@ -107,14 +111,34 @@ export const mount = async(host, {
     const bubble = wrapper.querySelector('[data-region="bubble"]');
     const moreButton = wrapper.querySelector('[data-action="more"]');
     const disclosure = wrapper.querySelector('[data-region="disclosure"]');
+    const followupForm = wrapper.querySelector('[data-region="followup"]');
+    const questionInput = wrapper.querySelector('[data-region="question"]');
+    const sendButton = wrapper.querySelector('[data-action="send"]');
     let level = 0;
     let lastWork = null;
     let busy = false;
+    let history = [];
 
     const setOpen = (open) => {
         panel.hidden = !open;
         openButton.setAttribute('aria-expanded', String(open));
     };
+
+    const setState = (state) => {
+        panel.dataset.state = state;
+    };
+
+    const formatHistory = () => history.map((t) => `Student: ${t.q}\nTutor: ${t.a}`).join('\n');
+
+    const recordTurn = (q, a) => {
+        history.push({q, a});
+        if (history.length > MAX_HISTORY_TURNS) {
+            history = history.slice(-MAX_HISTORY_TURNS);
+        }
+    };
+
+    const moodFor = (text, problem) => (!problem && /\b(correct|tačno|тачно|bravo|odlično|одлично)\b/i.test(text)
+        ? 'celebrate' : 'hint');
 
     /** The hint from rules: a generic one for the level, and what the lab can explain about its messages. */
     const fromRules = async() => {
@@ -126,16 +150,41 @@ export const mount = async(host, {
         }
         say(bubble, s[`fallback${level}`], extra);
         disclosure.textContent = s.disclosure_rules;
+        followupForm.hidden = true;
+        setState('hint');
     };
 
-    const fromAi = async(work) => {
-        const args = {contextid, kind, level, lang: lang(), task: getTask(), work, problem: getProblem(), questionid};
+    const fromAi = async(work, question = '') => {
+        const problem = getProblem();
+        const args = {
+            contextid, kind, level, lang: lang(), task: getTask(), work, problem, questionid,
+            question, history: formatHistory(),
+        };
         const result = await Ajax.call([{methodname: 'local_labtutor_ask', args}])[0];
         say(bubble, result.text);
         disclosure.textContent = s.disclosure;
+        followupForm.hidden = false;
+        setState(moodFor(result.text, problem));
+        recordTurn(question || `Level ${level} hint`, result.text);
     };
 
-    const ask = async() => {
+    const handlePolicy = async(retry) => {
+        let accepted = false;
+        const modal = await PolicyModal.create();
+        modal.getModal().on(CustomEvents.events.activate, modal.getActionSelector('save'), () => {
+            accepted = true;
+            retry();
+        });
+        modal.getRoot().on(ModalEvents.hidden, () => {
+            if (!accepted) {
+                setOpen(false);
+                openButton.focus();
+            }
+        });
+        bubble.replaceChildren();
+    };
+
+    const ask = async(question = '') => {
         if (busy) {
             return;
         }
@@ -144,43 +193,44 @@ export const mount = async(host, {
             say(bubble, s.emptywork);
             disclosure.textContent = '';
             moreButton.hidden = true;
+            followupForm.hidden = true;
+            setState('warn');
             return;
         }
         busy = true;
         moreButton.disabled = true;
+        sendButton.disabled = true;
         if (work !== lastWork) {
-            // New work: start again with the lightest help.
+            // New work: start again with the lightest help and a fresh session history.
             level = 0;
+            history = [];
             lastWork = work;
         }
-        level = Math.min(level + 1, MAX_LEVEL);
+        if (!question) {
+            level = Math.min(level + 1, MAX_LEVEL);
+        } else if (level === 0) {
+            level = 1;
+        }
+        setState('thinking');
         say(bubble, s.asking);
         try {
             if (ai) {
                 try {
-                    await fromAi(work);
+                    await fromAi(work, question);
                 } catch (e) {
                     if (e && e.errorcode === 'aipolicy') {
-                        level = Math.max(0, level - 1);
-                        let accepted = false;
-                        const modal = await PolicyModal.create();
-                        modal.getModal().on(CustomEvents.events.activate, modal.getActionSelector('save'), () => {
-                            accepted = true;
-                            ask();
-                        });
-                        modal.getRoot().on(ModalEvents.hidden, () => {
-                            if (!accepted) {
-                                setOpen(false);
-                                openButton.focus();
-                            }
-                        });
-                        bubble.replaceChildren();
+                        if (!question) {
+                            level = Math.max(0, level - 1);
+                        }
+                        await handlePolicy(() => ask(question));
                         return;
                     }
                     if (!e || !RULES_AFTER.includes(e.errorcode)) {
-                        // The limit, or an error worth showing as it is.
                         say(bubble, (e && e.message) || String(e));
-                        level = Math.max(0, level - 1);
+                        setState('warn');
+                        if (!question) {
+                            level = Math.max(0, level - 1);
+                        }
                         return;
                     }
                     await fromRules();
@@ -192,6 +242,7 @@ export const mount = async(host, {
         } finally {
             busy = false;
             moreButton.disabled = false;
+            sendButton.disabled = false;
         }
     };
 
@@ -217,5 +268,14 @@ export const mount = async(host, {
         }
     });
     moreButton.addEventListener('click', () => ask());
+    followupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = questionInput.value.trim();
+        if (!q || busy) {
+            return;
+        }
+        questionInput.value = '';
+        ask(q);
+    });
     return wrapper;
 };

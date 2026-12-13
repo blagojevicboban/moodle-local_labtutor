@@ -10,8 +10,14 @@
 - Keyboard and mobile polish: `Escape` closes the panel and returns focus to the button, declining the AI policy modal
   resets state and closes the panel, and long words wrap safely on narrow screens.
 - Prompt persona follows the configured `name` setting (Nikola Tesla for the default name, custom name otherwise).
+- Security and cost control: untrusted prompt inputs are fenced in `<exercise>`, `<student_work>`, `<lab_messages>`,
+  `<conversation_history>` and `<student_question>` tags with closing-tag neutralisation; added per-course hourly limit
+  (`local_labtutor/courselimit`, default 200) and admin cost warning.
+- Tutor design and conversation: character states (`thinking`, `hint`, `celebrate`, `warn`) with `prefers-reduced-motion`
+  support, dark theme and high-contrast CSS variables for the SVG avatar, and an optional short follow-up question input
+  with in-session history (up to 4 turns, under the same hourly limits).
 - PHPUnit tests updated to `#[CoversClass]` (zero deprecation warnings on PHPUnit 11) and extended with `ask_test`
-  (`aioff`, `emptywork`, `limitreached`) and quiz opt-in tests.
+  (`aioff`, `emptywork`, `limitreached`, `courselimitreached`), quiz opt-in, prompt injection fencing and follow-up tests.
 
 ## 0.1.0 – 2026-12-13 (alpha)
 
