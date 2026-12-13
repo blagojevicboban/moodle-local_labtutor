@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 – 2026-12-13 (alpha)
+
+- Floating translucent glassmorphism chatbot pill in the bottom-right corner with compact mode (`localStorage`),
+  scrollable chat thread with typing dots, progressive hint level badge (`1/3`..`3/3`), and one-click quick-ask chips.
+- Translations added for 12 more languages (15 total): German, French, Spanish, Italian, Portuguese, Polish, Croatian,
+  Bosnian, Slovenian, Macedonian, Slovak and Czech.
+- Moodle 4.5 CI compatibility fixes in PHPUnit tests.
+
 ## 0.2.0 – 2026-12-13 (alpha)
 
 - Opt-in quiz support: `tutor::available($context, $questionid)` and `tutor::allowed_in_quiz()` allow the tutor inside a
