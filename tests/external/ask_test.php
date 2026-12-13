@@ -30,7 +30,7 @@ final class ask_test extends \advanced_testcase {
     /**
      * Set up a course with an enrolled student and return the course context and user.
      *
-     * @return array{\context_course, \stdClass}
+     * @return array
      */
     private function setup_student(): array {
         $course = $this->getDataGenerator()->create_course();
@@ -40,9 +40,22 @@ final class ask_test extends \advanced_testcase {
     }
 
     /**
-     * Register a stub AI manager that reports text generation as available in the DI container.
+     * Make AI text generation report as available (works on both Moodle 4.5 static manager and Moodle 5.0+ DI manager).
      */
     private function stub_ai_available(): void {
+        $ref = new \ReflectionMethod(\core_ai\manager::class, 'is_action_available');
+        if ($ref->isStatic()) {
+            set_config('apikey', 'sk-test', 'aiprovider_openai');
+            if (class_exists('\core\plugininfo\aiprovider')) {
+                \core\plugininfo\aiprovider::enable_plugin('openai', 1);
+            } else {
+                set_config('enabled', 1, 'aiprovider_openai');
+            }
+            if (method_exists(\core_ai\manager::class, 'set_action_state')) {
+                \core_ai\manager::set_action_state('aiprovider_openai', \core_ai\aiactions\generate_text::class, 1);
+            }
+            return;
+        }
         $manager = $this->createMock(\core_ai\manager::class);
         $manager->method('is_action_available')->willReturn(true);
         if (method_exists(\core_ai\manager::class, 'is_action_enabled_in_context')) {
