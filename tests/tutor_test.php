@@ -17,6 +17,7 @@
 namespace local_labtutor;
 
 use local_labtutor\local\tutor;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests of the prompts and the limit of the tutor.
@@ -24,8 +25,8 @@ use local_labtutor\local\tutor;
  * @package    local_labtutor
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_labtutor\local\tutor
  */
+#[CoversClass(tutor::class)]
 final class tutor_test extends \advanced_testcase {
     /**
      * Every level asks for a hint and forbids the finished solution, and the student's text is marked as data.
@@ -84,5 +85,54 @@ final class tutor_test extends \advanced_testcase {
         set_config('enabled', 1, 'local_labtutor');
         $this->assertTrue(tutor::available($context));
         $this->assertNotNull(tutor::config($context));
+    }
+
+    /**
+     * A custom tutor name replaces the default Nikola Tesla persona in the prompt.
+     */
+    public function test_prompt_custom_name(): void {
+        $this->resetAfterTest();
+        $default = tutor::prompt('algorithm', 1, '', '', 'READ a', '', 'English');
+        $this->assertStringContainsString('Nikola Tesla', $default);
+
+        set_config('name', 'Ada', 'local_labtutor');
+        $custom = tutor::prompt('algorithm', 1, '', '', 'READ a', '', 'English');
+        $this->assertStringContainsString('named Ada', $custom);
+        $this->assertStringNotContainsString('Nikola Tesla', $custom);
+    }
+
+    /**
+     * Inside a quiz the tutor is off by default and only turns on for a question with aihints enabled in that quiz.
+     */
+    public function test_quiz_requires_question_opt_in(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $quizctx = \context_module::instance($quiz->cmid);
+        $this->setUser($user);
+        set_config('enabled', 1, 'local_labtutor');
+
+        $this->assertTrue(tutor::in_quiz($quizctx));
+        $this->assertFalse(tutor::available($quizctx));
+        $this->assertNull(tutor::config($quizctx));
+        $this->assertFalse(tutor::available($quizctx, 999999));
+
+        if ($DB->get_manager()->table_exists('qtype_algorithm_options')) {
+            $qgen = $this->getDataGenerator()->get_plugin_generator('core_question');
+            $cat = $qgen->create_question_category();
+            $q = $qgen->create_question('shortanswer', null, ['category' => $cat->id]);
+            quiz_add_quiz_question($q->id, $quiz);
+            $optid = $DB->insert_record('qtype_algorithm_options', (object) [
+                'questionid' => $q->id,
+                'aihints' => 0,
+            ]);
+            $this->assertFalse(tutor::available($quizctx, (int) $q->id));
+            $DB->set_field('qtype_algorithm_options', 'aihints', 1, ['id' => $optid]);
+            $this->assertTrue(tutor::available($quizctx, (int) $q->id));
+            $cfg = tutor::config($quizctx, (int) $q->id);
+            $this->assertSame((int) $q->id, $cfg['questionid']);
+        }
     }
 }

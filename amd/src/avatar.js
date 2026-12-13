@@ -25,13 +25,14 @@
  */
 import Ajax from 'core/ajax';
 import CustomEvents from 'core/custom_interaction_events';
+import ModalEvents from 'core/modal_events';
 import PolicyModal from 'core_ai/policymodal';
 import Templates from 'core/templates';
 import {getStrings} from 'core/str';
 
 const COMPONENT = 'local_labtutor';
 const MAX_LEVEL = 3;
-const KEYS = ['asking', 'disclosure', 'disclosure_rules', 'fallback1', 'fallback2', 'fallback3'];
+const KEYS = ['asking', 'disclosure', 'disclosure_rules', 'emptywork', 'fallback1', 'fallback2', 'fallback3'];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
 const RULES_AFTER = ['aioff', 'aifailed'];
@@ -84,10 +85,11 @@ const say = (bubble, text, extra = null) => {
  * @param {function(): string} options.getProblem what the lab said last (compiler messages, results of checks)
  * @param {?function(): Promise<?HTMLElement>} [options.explain] an explanation the lab can give without AI, or null
  * @param {boolean} [options.first] put the tutor before the other content of the host (default: after it)
+ * @param {number} [options.questionid] question id inside a quiz (0 outside a quiz)
  * @returns {Promise<HTMLElement>} the tutor's element
  */
 export const mount = async(host, {
-    contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, first = false,
+    contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, first = false, questionid = 0,
 }) => {
     const s = await loadStrings(name);
     const wrapper = document.createElement('div');
@@ -127,7 +129,7 @@ export const mount = async(host, {
     };
 
     const fromAi = async(work) => {
-        const args = {contextid, kind, level, lang: lang(), task: getTask(), work, problem: getProblem()};
+        const args = {contextid, kind, level, lang: lang(), task: getTask(), work, problem: getProblem(), questionid};
         const result = await Ajax.call([{methodname: 'local_labtutor_ask', args}])[0];
         say(bubble, result.text);
         disclosure.textContent = s.disclosure;
@@ -137,9 +139,15 @@ export const mount = async(host, {
         if (busy) {
             return;
         }
+        const work = (getWork() || '').trim();
+        if (!work) {
+            say(bubble, s.emptywork);
+            disclosure.textContent = '';
+            moreButton.hidden = true;
+            return;
+        }
         busy = true;
         moreButton.disabled = true;
-        const work = getWork();
         if (work !== lastWork) {
             // New work: start again with the lightest help.
             level = 0;
@@ -153,10 +161,18 @@ export const mount = async(host, {
                     await fromAi(work);
                 } catch (e) {
                     if (e && e.errorcode === 'aipolicy') {
+                        level = Math.max(0, level - 1);
+                        let accepted = false;
                         const modal = await PolicyModal.create();
                         modal.getModal().on(CustomEvents.events.activate, modal.getActionSelector('save'), () => {
-                            level -= 1;
+                            accepted = true;
                             ask();
+                        });
+                        modal.getRoot().on(ModalEvents.hidden, () => {
+                            if (!accepted) {
+                                setOpen(false);
+                                openButton.focus();
+                            }
                         });
                         bubble.replaceChildren();
                         return;
@@ -164,7 +180,7 @@ export const mount = async(host, {
                     if (!e || !RULES_AFTER.includes(e.errorcode)) {
                         // The limit, or an error worth showing as it is.
                         say(bubble, (e && e.message) || String(e));
-                        level -= 1;
+                        level = Math.max(0, level - 1);
                         return;
                     }
                     await fromRules();
@@ -182,7 +198,10 @@ export const mount = async(host, {
     openButton.addEventListener('click', () => {
         if (panel.hidden) {
             setOpen(true);
-            ask();
+            const work = (getWork() || '').trim();
+            if (level === 0 || work !== lastWork) {
+                ask();
+            }
         } else {
             setOpen(false);
         }
@@ -190,6 +209,12 @@ export const mount = async(host, {
     wrapper.querySelector('[data-action="close"]').addEventListener('click', () => {
         setOpen(false);
         openButton.focus();
+    });
+    panel.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            setOpen(false);
+            openButton.focus();
+        }
     });
     moreButton.addEventListener('click', () => ask());
     return wrapper;

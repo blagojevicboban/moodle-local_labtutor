@@ -44,6 +44,7 @@ class ask extends external_api {
             'task' => new external_value(PARAM_RAW, 'The exercise', VALUE_DEFAULT, ''),
             'work' => new external_value(PARAM_RAW, 'The work of the student'),
             'problem' => new external_value(PARAM_RAW, 'Messages of the lab', VALUE_DEFAULT, ''),
+            'questionid' => new external_value(PARAM_INT, 'Question id inside a quiz, 0 outside', VALUE_DEFAULT, 0),
         ]);
     }
 
@@ -57,6 +58,7 @@ class ask extends external_api {
      * @param string $task
      * @param string $work
      * @param string $problem
+     * @param int $questionid
      * @return array
      */
     public static function execute(
@@ -66,22 +68,24 @@ class ask extends external_api {
         string $lang,
         string $task,
         string $work,
-        string $problem
+        string $problem,
+        int $questionid = 0
     ): array {
         global $USER;
         $params = self::validate_parameters(self::execute_parameters(), ['contextid' => $contextid, 'kind' => $kind,
-            'level' => $level, 'lang' => $lang, 'task' => $task, 'work' => $work, 'problem' => $problem]);
+            'level' => $level, 'lang' => $lang, 'task' => $task, 'work' => $work, 'problem' => $problem,
+            'questionid' => $questionid]);
         $context = \context::instance_by_id($params['contextid']);
         self::validate_context($context);
         require_capability('local/labtutor:ask', $context);
-        if (!tutor::available($context) || !tutor::ai_available($context)) {
+        if (!tutor::available($context, $params['questionid']) || !tutor::ai_available($context)) {
             throw new \moodle_exception('aioff', 'local_labtutor');
         }
         if (!\core_ai\manager::get_user_policy_status((int) $USER->id)) {
             throw new \moodle_exception('aipolicy', 'local_labtutor');
         }
         if (trim($params['work']) === '') {
-            throw new \invalid_parameter_exception('Nothing to help with');
+            throw new \moodle_exception('emptywork', 'local_labtutor');
         }
         if (!tutor::take_request((int) $USER->id)) {
             throw new \moodle_exception('limitreached', 'local_labtutor', '', (int) get_config('local_labtutor', 'limit'));

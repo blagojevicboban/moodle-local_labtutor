@@ -3,13 +3,17 @@
 A tutor character for the lab plugins of the CodeLab, Algorithm and other families. Next to an exercise the student sees
 a button with the tutor (by default Tesla, a stylised drawing; the name is a setting) and gets a hint in a speech bubble.
 
+![Lab tutor in an Algorithm exercise](docs/screenshots/labtutor-rules.png)
+
 - **Three levels:** a guiding question, then the place or idea, then what to change in words. Never the finished solution.
 - **AI or rules:** with an AI provider of the site (Site administration, General, AI) the hint comes from the AI, which
   sees the exercise, the student's work and the messages of the lab. Without one the tutor gives hints from rules. The
   character is always labelled as a tutor inspired by Nikola Tesla, not the real person, and the hint as AI or rules based.
-- **Safe by default:** off until the administrator enables it, never in quizzes, a limit of requests per hour, the AI
-  policy of Moodle is accepted first. The plugin stores nothing itself.
-- **Labs that use it:** filter_algorithm 2.22.0 (editable exercises). Others follow (filter_codelab next).
+- **Safe by default:** off until the administrator enables it, off in quizzes unless a teacher opts in per question
+  (using the question's AI hints option in `qtype_algorithm`), a limit of requests per hour, the AI policy of Moodle is
+  accepted first. The plugin stores nothing itself.
+- **Labs that use it:** `filter_algorithm` (editable exercises) and `qtype_algorithm` (opt-in quiz questions). Others
+  follow (`filter_codelab` next).
 
 ## Requirements
 

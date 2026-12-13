@@ -34,6 +34,7 @@ $string['cachedef_requests'] = 'Zahtevi tutoru u poslednjem satu';
 $string['close'] = 'Zatvori';
 $string['disclosure'] = 'AI tutor po uzoru na Nikolu Teslu. Daje nagoveštaje, ne rešenja, i može da pogreši.';
 $string['disclosure_rules'] = 'Tutor po uzoru na Nikolu Teslu. Daje nagoveštaje po pravilima, ne preko veštačke inteligencije, i može da pogreši.';
+$string['emptywork'] = 'Prvo napišite ili napravite nešto, pa onda zatražite nagoveštaj.';
 $string['enabled'] = 'Uključi tutora';
 $string['enabled_desc'] = 'Prikazuje lik tutora u laboratorijama (primeri CodeLab). Nikada u kvizovima. Podrazumevano isključeno.';
 $string['fallback1'] = 'Pročitajte zadatak još jednom. Šta program treba da radi, a šta radi sada? Recite to u jednoj rečenici.';

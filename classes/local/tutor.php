@@ -43,17 +43,21 @@ class tutor {
     ];
 
     /**
-     * Is the tutor on for this page: switched on by the administrator, the user may ask, and the page is not a quiz
-     * (in a quiz the student must work alone).
+     * Is the tutor on for this page: switched on by the administrator, the user may ask, and either the page is not a
+     * quiz or the question explicitly allows AI hints (teacher opt-in per question).
      *
      * @param \context $context the page
+     * @param int $questionid question id inside a quiz, 0 outside a quiz
      * @return bool
      */
-    public static function available(\context $context): bool {
+    public static function available(\context $context, int $questionid = 0): bool {
         if (!get_config('local_labtutor', 'enabled') || !isloggedin() || isguestuser()) {
             return false;
         }
-        if (!has_capability('local/labtutor:ask', $context) || self::in_quiz($context)) {
+        if (!has_capability('local/labtutor:ask', $context)) {
+            return false;
+        }
+        if (self::in_quiz($context) && !self::allowed_in_quiz($context, $questionid)) {
             return false;
         }
         return true;
@@ -97,13 +101,34 @@ class tutor {
      * The settings the browser needs, or null when the tutor is off on this page.
      *
      * @param \context $context the page
+     * @param int $questionid question id inside a quiz, 0 outside a quiz
      * @return array|null
      */
-    public static function config(\context $context): ?array {
-        if (!self::available($context)) {
+    public static function config(\context $context, int $questionid = 0): ?array {
+        if (!self::available($context, $questionid)) {
             return null;
         }
-        return ['contextid' => $context->id, 'name' => self::name(), 'ai' => self::ai_available($context)];
+        $cfg = ['contextid' => $context->id, 'name' => self::name(), 'ai' => self::ai_available($context)];
+        if ($questionid > 0) {
+            $cfg['questionid'] = $questionid;
+        }
+        return $cfg;
+    }
+
+    /**
+     * Return the quiz course-module record if the context is a quiz or inside one, or null otherwise.
+     *
+     * @param \context $context
+     * @return \stdClass|null
+     */
+    private static function quiz_cm(\context $context): ?\stdClass {
+        foreach (array_merge([$context], $context->get_parent_contexts()) as $ctx) {
+            if ($ctx->contextlevel == CONTEXT_MODULE) {
+                $cm = get_coursemodule_from_id('', $ctx->instanceid, 0, false, IGNORE_MISSING);
+                return ($cm && $cm->modname === 'quiz') ? $cm : null;
+            }
+        }
+        return null;
     }
 
     /**
@@ -113,13 +138,33 @@ class tutor {
      * @return bool
      */
     public static function in_quiz(\context $context): bool {
-        foreach (array_merge([$context], $context->get_parent_contexts()) as $ctx) {
-            if ($ctx->contextlevel == CONTEXT_MODULE) {
-                $cm = get_coursemodule_from_id('', $ctx->instanceid, 0, false, IGNORE_MISSING);
-                return $cm && $cm->modname === 'quiz';
-            }
+        return self::quiz_cm($context) !== null;
+    }
+
+    /**
+     * In a quiz the tutor only helps on a question that explicitly allows hints (qtype_algorithm, option AI hints)
+     * and belongs to that quiz.
+     *
+     * @param \context $context the quiz context
+     * @param int $questionid the question the student works on
+     * @return bool
+     */
+    public static function allowed_in_quiz(\context $context, int $questionid): bool {
+        global $DB;
+        $cm = self::quiz_cm($context);
+        if (!$cm) {
+            return true;
         }
-        return false;
+        if ($questionid <= 0 || !$DB->get_manager()->table_exists('qtype_algorithm_options')) {
+            return false;
+        }
+        $sql = "SELECT 1
+                  FROM {quiz_slots} qs
+                  JOIN {question_references} qr ON qr.itemid = qs.id AND qr.component = 'mod_quiz' AND qr.questionarea = 'slot'
+                  JOIN {question_versions} qv ON qv.questionbankentryid = qr.questionbankentryid
+                  JOIN {qtype_algorithm_options} o ON o.questionid = qv.questionid
+                 WHERE qs.quizid = :quizid AND qv.questionid = :questionid AND o.aihints = 1";
+        return $DB->record_exists_sql($sql, ['quizid' => $cm->instance, 'questionid' => $questionid]);
     }
 
     /**
@@ -175,9 +220,13 @@ class tutor {
             3 => 'Level 3: say in words what to change and why, step by step. Still do not write the corrected program or ' .
                 'corrected lines of code.',
         ];
+        $name = self::name();
+        $persona = strcasecmp($name, 'Tesla') === 0
+            ? 'You are a friendly tutor character inspired by Nikola Tesla, who helps ' . $who . '. You are an AI and ' .
+                'never claim to be the real Tesla; do not use old fashioned speech.'
+            : 'You are a friendly AI tutor character named ' . $name . ', who helps ' . $who . '.';
         $lines = [
-            'You are a friendly tutor character inspired by Nikola Tesla, who helps ' . $who . '. You are an AI and ' .
-            'never claim to be the real Tesla; do not use old fashioned speech.',
+            $persona,
             $steps[max(1, min(self::MAX_LEVEL, $level))],
             'Rules: answer in ' . $language . ', in at most four short sentences, without headings. Never give the ' .
             'complete solution or corrected code. If the work is already correct, say so and ask what the student ' .

@@ -34,6 +34,7 @@ $string['cachedef_requests'] = 'Requests to the tutor in the last hour';
 $string['close'] = 'Close';
 $string['disclosure'] = 'An AI tutor inspired by Nikola Tesla. It gives hints, not solutions, and it can be wrong.';
 $string['disclosure_rules'] = 'A tutor inspired by Nikola Tesla. It gives hints from rules, not from an AI, and it can be wrong.';
+$string['emptywork'] = 'Write or build something first, then ask for a hint.';
 $string['enabled'] = 'Enable the tutor';
 $string['enabled_desc'] = 'Shows the tutor character in the labs (CodeLab examples). Never in quizzes. Off by default.';
 $string['fallback1'] = 'Read the exercise again. What should the program do, and what does it do now? Say it in one sentence.';

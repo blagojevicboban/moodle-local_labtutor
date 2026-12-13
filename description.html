@@ -1,0 +1,48 @@
+<div>
+  <p><strong>Lab Tutor: Three-Level Hints for Interactive Labs</strong></p>
+  <p><em>A friendly tutor character (by default Tesla) that mounts next to interactive lab exercises and gives three levels of hints in a speech bubble, never the finished solution.</em></p>
+  <div>
+    <a href="https://github.com/blagojevicboban/moodle-local_labtutor/actions/workflows/ci.yml" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-local_labtutor/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
+    <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
+    <a href="https://github.com/blagojevicboban/moodle-local_labtutor" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
+  </div>
+
+  <p><strong>Free and optional:</strong> the plugin has no subscription or external service of its own. When AI hints are enabled, it uses the AI provider configured by your site administrator in Moodle (Site administration, General, AI), who chooses the provider and controls its cost. Without an AI provider, the tutor still works using built-in rule-based hints.</p>
+
+  <hr>
+  <p><strong>What's New in v0.2.0</strong></p>
+  <ul>
+    <li><strong>Opt-in quiz support:</strong> teachers can now allow the tutor on individual Algorithm quiz questions using the question's AI hints option; in all other quiz questions the tutor stays completely off and nothing is loaded or sent.</li>
+    <li><strong>Smarter hint levels:</strong> closing and reopening the speech bubble without changing the work keeps the current hint level instead of spending a new request, and an empty diagram shows a localised reminder without calling the AI.</li>
+    <li><strong>Accessibility and mobile polish:</strong> pressing Escape closes the speech bubble and returns focus to the tutor button, declining the AI policy modal cleanly resets state, and long words wrap safely on narrow phone screens.</li>
+    <li><strong>Custom tutor name in prompts:</strong> changing the tutor name in plugin settings now updates the prompt persona as well as the button and speech bubble.</li>
+  </ul>
+
+  <hr>
+  <p><strong>Features</strong></p>
+  <ul>
+    <li><strong>Three levels of help:</strong> level 1 asks a short guiding question, level 2 points to the place or concept to examine, and level 3 explains in words what to change and why. The tutor never gives the finished solution.</li>
+    <li><strong>AI or rules:</strong> with a Moodle AI text-generation provider enabled, the tutor reads the exercise text, the student's current work and the lab's last error or test messages. Without an AI provider, or when the provider fails, it falls back to rule-based hints.</li>
+    <li><strong>Safe by default:</strong> disabled until switched on by the site administrator, off in quizzes unless a teacher enables it per question, hourly request limit per user, capability <code>local/labtutor:ask</code>, and Moodle's AI policy must be accepted before the first AI request.</li>
+    <li><strong>Transparent character:</strong> styled SVG tutor avatar (Tesla by default, configurable name) always labelled as an AI or rule-based tutor inspired by Nikola Tesla, never claiming to be the real person.</li>
+    <li><strong>Shared lab layer:</strong> currently used by <code>filter_algorithm</code> (editable exercises) and <code>qtype_algorithm</code> (opt-in quiz questions), with other interactive lab families ready to plug in.</li>
+  </ul>
+
+  <hr>
+  <p><strong>Requirements</strong></p>
+  <ul>
+    <li><strong>Moodle:</strong> 4.5 LTS to 5.3 (PHP as required by your Moodle version).</li>
+    <li><strong>AI hints (optional):</strong> a Moodle AI provider that supports text generation (Site administration, General, AI). Enable the tutor in Site administration, Plugins, Local plugins, Lab tutor.</li>
+    <li><strong>Lab plugins:</strong> optional companion for <a href="https://marketplace.moodle.com/plugins/filter_algorithm" target="_blank" rel="noreferrer noopener">Algorithm viewer (Run / Step)</a> and <a href="https://marketplace.moodle.com/plugins/qtype_algorithm" target="_blank" rel="noreferrer noopener">Algorithm question type</a>.</li>
+  </ul>
+
+  <hr>
+  <p><strong>Privacy</strong></p>
+  <p>The plugin stores no personal data of its own and implements the Moodle Privacy API null provider. When AI hints are enabled and a student asks for a hint, the exercise text, the student's current work and the lab's error or test messages are sent to the site's configured Moodle AI provider, and the request is recorded by Moodle's core AI subsystem. In quizzes, nothing is loaded or sent unless the teacher explicitly enables AI hints on that question.</p>
+
+  <hr>
+  <p>Developed by <strong>Boban Blagojevi&#263;</strong>. Languages: English, Serbian (Latin and Cyrillic).<br>
+    Source, documentation and issue tracker:
+    <a href="https://github.com/blagojevicboban/moodle-local_labtutor" target="_blank" rel="noreferrer noopener">github.com/blagojevicboban/moodle-local_labtutor</a><br>
+    Licensed under the GNU GPL v3 or later.</p>
+</div>
