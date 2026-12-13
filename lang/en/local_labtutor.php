@@ -1,0 +1,52 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings of local_labtutor, en.
+ *
+ * @package    local_labtutor
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aifailed'] = 'The AI could not answer: {$a}';
+$string['aioff'] = 'The AI help is not available here.';
+$string['aipolicy'] = 'Accept the AI policy of the site first.';
+$string['ask'] = 'Ask {$a}';
+$string['asking'] = '{$a} is thinking...';
+$string['avatarlabel'] = 'The tutor {$a}';
+$string['cachedef_requests'] = 'Requests to the tutor in the last hour';
+$string['close'] = 'Close';
+$string['disclosure'] = 'An AI tutor inspired by Nikola Tesla. It gives hints, not solutions, and it can be wrong.';
+$string['disclosure_rules'] = 'A tutor inspired by Nikola Tesla. It gives hints from rules, not from an AI, and it can be wrong.';
+$string['enabled'] = 'Enable the tutor';
+$string['enabled_desc'] = 'Shows the tutor character in the labs (CodeLab examples). Never in quizzes. Off by default.';
+$string['fallback1'] = 'Read the exercise again. What should the program do, and what does it do now? Say it in one sentence.';
+$string['fallback2'] = 'Run the program with a very small example and compare the result with what you expected. The first place where they differ is the place to look at.';
+$string['fallback3'] = 'Go through the program line by line with that small example and write down the value of each variable after each line. The line after which a value is not what you expected is the one to change.';
+$string['labtutor:ask'] = 'Ask the lab tutor for a hint';
+$string['limit'] = 'Requests per hour';
+$string['limit_desc'] = 'Most requests to the AI one user can make in an hour (0: no limit).';
+$string['limitreached'] = 'You asked for {$a} hints in the last hour, the most allowed. Try again later.';
+$string['morehelp'] = 'More help';
+$string['name'] = 'Name of the tutor';
+$string['name_desc'] = 'The name shown on the tutor\'s button and in the speech bubble.';
+$string['pluginname'] = 'Lab tutor';
+$string['privacy:metadata'] = 'The lab tutor stores no data itself. When the AI of the site answers, the exercise and the work of the student are sent to the AI provider, and the request is recorded by the AI subsystem of Moodle.';
+$string['useai'] = 'Use the AI of the site';
+$string['useai_desc'] = 'With an AI provider of the site (Site administration, General, AI) the tutor answers the student\'s question about the work. Without one, or when this is off, the tutor gives hints from rules only.';

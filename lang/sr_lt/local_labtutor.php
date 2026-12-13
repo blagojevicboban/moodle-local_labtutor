@@ -1,0 +1,52 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings of local_labtutor, sr_lt.
+ *
+ * @package    local_labtutor
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['aifailed'] = 'Veštačka inteligencija nije mogla da odgovori: {$a}';
+$string['aioff'] = 'Pomoć veštačke inteligencije nije dostupna ovde.';
+$string['aipolicy'] = 'Prvo prihvatite politiku veštačke inteligencije sajta.';
+$string['ask'] = 'Pitaj: {$a}';
+$string['asking'] = '{$a} razmišlja...';
+$string['avatarlabel'] = 'Tutor {$a}';
+$string['cachedef_requests'] = 'Zahtevi tutoru u poslednjem satu';
+$string['close'] = 'Zatvori';
+$string['disclosure'] = 'AI tutor po uzoru na Nikolu Teslu. Daje nagoveštaje, ne rešenja, i može da pogreši.';
+$string['disclosure_rules'] = 'Tutor po uzoru na Nikolu Teslu. Daje nagoveštaje po pravilima, ne preko veštačke inteligencije, i može da pogreši.';
+$string['enabled'] = 'Uključi tutora';
+$string['enabled_desc'] = 'Prikazuje lik tutora u laboratorijama (primeri CodeLab). Nikada u kvizovima. Podrazumevano isključeno.';
+$string['fallback1'] = 'Pročitajte zadatak još jednom. Šta program treba da radi, a šta radi sada? Recite to u jednoj rečenici.';
+$string['fallback2'] = 'Pokrenite program sa vrlo malim primerom i uporedite rezultat sa očekivanim. Prvo mesto na kome se razlikuju je mesto koje treba pogledati.';
+$string['fallback3'] = 'Prođite kroz program red po red sa tim malim primerom i zapišite vrednost svake promenljive posle svakog reda. Red posle koga vrednost nije ona koju ste očekivali je onaj koji treba menjati.';
+$string['labtutor:ask'] = 'Pitaj tutora laboratorije za nagoveštaj';
+$string['limit'] = 'Zahteva na sat';
+$string['limit_desc'] = 'Najviše zahteva veštačkoj inteligenciji koje jedan korisnik može da pošalje u jednom satu (0: bez ograničenja).';
+$string['limitreached'] = 'Tražili ste {$a} nagoveštaja u poslednjem satu, što je najviše dozvoljeno. Pokušajte kasnije.';
+$string['morehelp'] = 'Više pomoći';
+$string['name'] = 'Ime tutora';
+$string['name_desc'] = 'Ime koje se vidi na dugmetu tutora i u oblačiću.';
+$string['pluginname'] = 'Tutor laboratorije';
+$string['privacy:metadata'] = 'Tutor laboratorije sam ne čuva podatke. Kada odgovara veštačka inteligencija sajta, zadatak i rad učenika šalju se provajderu, a zahtev beleži AI podsistem Moodle-a.';
+$string['useai'] = 'Koristi veštačku inteligenciju sajta';
+$string['useai_desc'] = 'Uz AI provajdera sajta (Administracija sajta, Opšte, AI) tutor odgovara na pitanje učenika o radu. Bez njega, ili kada je ovo isključeno, tutor daje nagoveštaje samo po pravilima.';

@@ -1,0 +1,196 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * The tutor of a lab: a button with the character that opens a speech bubble with a hint. A lab mounts it next to its
+ * work area and tells it how to read the exercise, the student's work and the messages of the lab. Help comes in three
+ * levels (a question, the place, what to change) and never as a finished solution. With an AI provider of the site the
+ * hint comes from the AI; without one, or when it fails, from rules (a generic hint and what the lab itself can explain).
+ *
+ * @module     local_labtutor/avatar
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+import Ajax from 'core/ajax';
+import CustomEvents from 'core/custom_interaction_events';
+import PolicyModal from 'core_ai/policymodal';
+import Templates from 'core/templates';
+import {getStrings} from 'core/str';
+
+const COMPONENT = 'local_labtutor';
+const MAX_LEVEL = 3;
+const KEYS = ['asking', 'disclosure', 'disclosure_rules', 'fallback1', 'fallback2', 'fallback3'];
+
+/** Error codes after which the tutor answers from rules instead of the AI. */
+const RULES_AFTER = ['aioff', 'aifailed'];
+
+let strings = null;
+
+/**
+ * Strings of the tutor, loaded once.
+ *
+ * @param {string} name the name of the tutor
+ * @returns {Promise<Object<string, string>>}
+ */
+const loadStrings = async(name) => {
+    if (!strings) {
+        const values = await getStrings(KEYS.map((key) => ({key, component: COMPONENT, param: name})));
+        strings = Object.fromEntries(KEYS.map((key, i) => [key, values[i]]));
+    }
+    return strings;
+};
+
+/**
+ * Show a text in the bubble, and optionally an element (an explanation of the lab) under it.
+ *
+ * @param {HTMLElement} bubble
+ * @param {string} text
+ * @param {?HTMLElement} [extra]
+ */
+const say = (bubble, text, extra = null) => {
+    const p = document.createElement('p');
+    p.className = 'mb-0';
+    p.textContent = text;
+    bubble.replaceChildren(p);
+    if (extra) {
+        bubble.append(extra);
+    }
+};
+
+/**
+ * Mount the tutor in a lab.
+ *
+ * @param {HTMLElement} host the element the tutor is appended to
+ * @param {Object} options
+ * @param {number} options.contextid the page
+ * @param {string} options.kind kind of lab (codelab)
+ * @param {string} options.name name of the tutor
+ * @param {boolean} options.ai whether the AI of the site can answer
+ * @param {function(): string} options.lang language of the work (python, c ...)
+ * @param {function(): string} options.getTask the exercise as the teacher wrote it
+ * @param {function(): string} options.getWork what the student has now
+ * @param {function(): string} options.getProblem what the lab said last (compiler messages, results of checks)
+ * @param {?function(): Promise<?HTMLElement>} [options.explain] an explanation the lab can give without AI, or null
+ * @param {boolean} [options.first] put the tutor before the other content of the host (default: after it)
+ * @returns {Promise<HTMLElement>} the tutor's element
+ */
+export const mount = async(host, {
+    contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, first = false,
+}) => {
+    const s = await loadStrings(name);
+    const wrapper = document.createElement('div');
+    wrapper.className = 'local_labtutor-host';
+    const {html, js} = await Templates.renderForPromise('local_labtutor/avatar', {name});
+    Templates.replaceNodeContents(wrapper, html, js);
+    if (first) {
+        host.prepend(wrapper);
+    } else {
+        host.append(wrapper);
+    }
+
+    const openButton = wrapper.querySelector('[data-action="open"]');
+    const panel = wrapper.querySelector('[data-region="panel"]');
+    const bubble = wrapper.querySelector('[data-region="bubble"]');
+    const moreButton = wrapper.querySelector('[data-action="more"]');
+    const disclosure = wrapper.querySelector('[data-region="disclosure"]');
+    let level = 0;
+    let lastWork = null;
+    let busy = false;
+
+    const setOpen = (open) => {
+        panel.hidden = !open;
+        openButton.setAttribute('aria-expanded', String(open));
+    };
+
+    /** The hint from rules: a generic one for the level, and what the lab can explain about its messages. */
+    const fromRules = async() => {
+        let extra = null;
+        try {
+            extra = explain ? await explain() : null;
+        } catch (e) {
+            extra = null;
+        }
+        say(bubble, s[`fallback${level}`], extra);
+        disclosure.textContent = s.disclosure_rules;
+    };
+
+    const fromAi = async(work) => {
+        const args = {contextid, kind, level, lang: lang(), task: getTask(), work, problem: getProblem()};
+        const result = await Ajax.call([{methodname: 'local_labtutor_ask', args}])[0];
+        say(bubble, result.text);
+        disclosure.textContent = s.disclosure;
+    };
+
+    const ask = async() => {
+        if (busy) {
+            return;
+        }
+        busy = true;
+        moreButton.disabled = true;
+        const work = getWork();
+        if (work !== lastWork) {
+            // New work: start again with the lightest help.
+            level = 0;
+            lastWork = work;
+        }
+        level = Math.min(level + 1, MAX_LEVEL);
+        say(bubble, s.asking);
+        try {
+            if (ai) {
+                try {
+                    await fromAi(work);
+                } catch (e) {
+                    if (e && e.errorcode === 'aipolicy') {
+                        const modal = await PolicyModal.create();
+                        modal.getModal().on(CustomEvents.events.activate, modal.getActionSelector('save'), () => {
+                            level -= 1;
+                            ask();
+                        });
+                        bubble.replaceChildren();
+                        return;
+                    }
+                    if (!e || !RULES_AFTER.includes(e.errorcode)) {
+                        // The limit, or an error worth showing as it is.
+                        say(bubble, (e && e.message) || String(e));
+                        level -= 1;
+                        return;
+                    }
+                    await fromRules();
+                }
+            } else {
+                await fromRules();
+            }
+            moreButton.hidden = level >= MAX_LEVEL;
+        } finally {
+            busy = false;
+            moreButton.disabled = false;
+        }
+    };
+
+    openButton.addEventListener('click', () => {
+        if (panel.hidden) {
+            setOpen(true);
+            ask();
+        } else {
+            setOpen(false);
+        }
+    });
+    wrapper.querySelector('[data-action="close"]').addEventListener('click', () => {
+        setOpen(false);
+        openButton.focus();
+    });
+    moreButton.addEventListener('click', () => ask());
+    return wrapper;
+};

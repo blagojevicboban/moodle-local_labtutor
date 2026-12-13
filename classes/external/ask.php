@@ -1,0 +1,127 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace local_labtutor\external;
+
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
+use local_labtutor\local\tutor;
+
+/**
+ * Ask the tutor for a hint about the student's work.
+ *
+ * @package    local_labtutor
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class ask extends external_api {
+    /**
+     * Parameters.
+     *
+     * @return external_function_parameters
+     */
+    public static function execute_parameters(): external_function_parameters {
+        return new external_function_parameters([
+            'contextid' => new external_value(PARAM_INT, 'Context of the page'),
+            'kind' => new external_value(PARAM_ALPHANUMEXT, 'Kind of lab (codelab)'),
+            'level' => new external_value(PARAM_INT, 'Level of help, 1 to 3'),
+            'lang' => new external_value(PARAM_TEXT, 'Language of the work (python, c ...)', VALUE_DEFAULT, ''),
+            'task' => new external_value(PARAM_RAW, 'The exercise', VALUE_DEFAULT, ''),
+            'work' => new external_value(PARAM_RAW, 'The work of the student'),
+            'problem' => new external_value(PARAM_RAW, 'Messages of the lab', VALUE_DEFAULT, ''),
+        ]);
+    }
+
+    /**
+     * Ask for the hint.
+     *
+     * @param int $contextid
+     * @param string $kind
+     * @param int $level
+     * @param string $lang
+     * @param string $task
+     * @param string $work
+     * @param string $problem
+     * @return array
+     */
+    public static function execute(
+        int $contextid,
+        string $kind,
+        int $level,
+        string $lang,
+        string $task,
+        string $work,
+        string $problem
+    ): array {
+        global $USER;
+        $params = self::validate_parameters(self::execute_parameters(), ['contextid' => $contextid, 'kind' => $kind,
+            'level' => $level, 'lang' => $lang, 'task' => $task, 'work' => $work, 'problem' => $problem]);
+        $context = \context::instance_by_id($params['contextid']);
+        self::validate_context($context);
+        require_capability('local/labtutor:ask', $context);
+        if (!tutor::available($context) || !tutor::ai_available($context)) {
+            throw new \moodle_exception('aioff', 'local_labtutor');
+        }
+        if (!\core_ai\manager::get_user_policy_status((int) $USER->id)) {
+            throw new \moodle_exception('aipolicy', 'local_labtutor');
+        }
+        if (trim($params['work']) === '') {
+            throw new \invalid_parameter_exception('Nothing to help with');
+        }
+        if (!tutor::take_request((int) $USER->id)) {
+            throw new \moodle_exception('limitreached', 'local_labtutor', '', (int) get_config('local_labtutor', 'limit'));
+        }
+        // The international name of the language of the user (Serbian has two scripts).
+        $language = get_string('thislanguageint', 'langconfig');
+        $scripts = ['sr_lt' => ' (Latin script)', 'sr_cr' => ' (Cyrillic script)'];
+        $language .= $scripts[current_language()] ?? '';
+        $action = new \core_ai\aiactions\generate_text(
+            contextid: $context->id,
+            userid: (int) $USER->id,
+            prompttext: tutor::prompt(
+                $params['kind'],
+                $params['level'],
+                $params['lang'],
+                $params['task'],
+                $params['work'],
+                $params['problem'],
+                $language
+            ),
+        );
+        try {
+            $response = \core\di::get(\core_ai\manager::class)->process_action($action);
+        } catch (\Throwable $e) {
+            throw new \moodle_exception('aifailed', 'local_labtutor', '', $e->getMessage());
+        }
+        if (!$response->get_success()) {
+            throw new \moodle_exception('aifailed', 'local_labtutor', '', $response->get_errormessage());
+        }
+        return ['text' => trim((string) ($response->get_response_data()['generatedcontent'] ?? ''))];
+    }
+
+    /**
+     * Result.
+     *
+     * @return external_single_structure
+     */
+    public static function execute_returns(): external_single_structure {
+        return new external_single_structure([
+            'text' => new external_value(PARAM_RAW, 'The hint (plain text)'),
+        ]);
+    }
+}
