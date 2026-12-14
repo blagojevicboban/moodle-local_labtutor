@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 – 2026-12-14 (alpha)
+
+- The Listen button is hidden when the browser has no voice for the language of the site (it would read with a foreign
+  accent). It appears when the voices of the browser load late.
+
 ## 0.3.1 – 2026-12-14 (alpha)
 
 - Fix: the tutor panel could be covered by a neighbouring pane (for example the code pane of a CodeLab page), because a

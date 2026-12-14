@@ -285,6 +285,13 @@ export const mount = async(host, {
         button.className = 'btn btn-link btn-sm local_labtutor-listen';
         button.textContent = s.listen;
         button.setAttribute('aria-pressed', 'false');
+        // Without a voice for the language of the site the button would read with a foreign accent: hide it. The voices
+        // of some browsers load late, so look again when they change.
+        const refresh = () => {
+            button.hidden = pickVoice(speechlang) === null;
+        };
+        refresh();
+        window.speechSynthesis.addEventListener('voiceschanged', refresh);
         button.addEventListener('click', () => {
             const wasMine = speakingButton === button;
             stopSpeaking();
@@ -293,10 +300,8 @@ export const mount = async(host, {
             }
             const utterance = new window.SpeechSynthesisUtterance(text);
             const voice = pickVoice(speechlang);
-            if (voice) {
-                utterance.voice = voice;
-                utterance.lang = voice.lang;
-            }
+            utterance.voice = voice;
+            utterance.lang = voice.lang;
             utterance.addEventListener('end', () => {
                 if (speakingButton === button) {
                     stopSpeaking();
