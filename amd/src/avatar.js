@@ -177,14 +177,13 @@ const appendTyping = (thread, label) => {
  * @param {function(): string} options.getWork what the student has now
  * @param {function(): string} options.getProblem what the lab said last (compiler messages, results of checks)
  * @param {?function(): Promise<?HTMLElement>} [options.explain] an explanation the lab can give without AI, or null
- * @param {boolean} [options.first] put the tutor before the other content of the host (default: after it)
  * @param {number} [options.questionid] question id inside a quiz (0 outside a quiz)
  * @param {boolean} [options.speech] show the Listen button (the voice of the browser)
  * @param {string} [options.speechlang] Moodle language code of the answers
  * @returns {Promise<HTMLElement>} the tutor's element
  */
 export const mount = async(host, {
-    contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, first = false, questionid = 0,
+    contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, questionid = 0,
     speech = false, speechlang = '',
 }) => {
     const s = await loadStrings(name);
@@ -194,11 +193,11 @@ export const mount = async(host, {
     const inputid = `local_labtutor_q_${instanceCount}`;
     const {html, js} = await Templates.renderForPromise('local_labtutor/avatar', {name, inputid});
     Templates.replaceNodeContents(wrapper, html, js);
-    if (first) {
-        host.prepend(wrapper);
-    } else {
-        host.append(wrapper);
-    }
+    // The pill is position: fixed, but a lab host can be a sticky or transformed box that traps it in its own stacking
+    // context, under neighbouring panes. So it lives in the body (or in the fullscreen element while a lab is full screen).
+    const home = () => document.fullscreenElement || document.body;
+    home().append(wrapper);
+    document.addEventListener('fullscreenchange', () => home().append(wrapper));
 
     const root = wrapper.querySelector('[data-region="labtutor"]');
     const openButton = wrapper.querySelector('[data-action="open"]');

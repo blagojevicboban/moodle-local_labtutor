@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 – 2026-12-14 (alpha)
+
+- Fix: the tutor panel could be covered by a neighbouring pane (for example the code pane of a CodeLab page), because a
+  sticky lab box trapped the fixed pill in its own stacking context. The tutor now lives in the body (in the fullscreen
+  element while a lab is full screen).
+
 ## 0.3.0 – 2026-12-14 (alpha)
 
 - Listen button under every answer of the tutor: reads it aloud with the voice of the browser (Web Speech API, the voice
