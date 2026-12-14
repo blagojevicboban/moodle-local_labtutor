@@ -47,6 +47,16 @@ if ($hassiteconfig) {
         get_string('useai_desc', 'local_labtutor'),
         1
     ));
+    $settings->add(new admin_setting_configselect(
+        'local_labtutor/speech',
+        get_string('speech', 'local_labtutor'),
+        get_string('speech_desc', 'local_labtutor'),
+        'browser',
+        [
+            'off' => get_string('speech_off', 'local_labtutor'),
+            'browser' => get_string('speech_browser', 'local_labtutor'),
+        ]
+    ));
     $settings->add(new admin_setting_configtext(
         'local_labtutor/limit',
         get_string('limit', 'local_labtutor'),

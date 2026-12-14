@@ -468,3 +468,10 @@
         outline: 1px solid currentcolor;
     }
 }
+
+.local_labtutor-listen {
+    display: block;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+    padding: 0;
+}

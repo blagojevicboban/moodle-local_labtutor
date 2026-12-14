@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 – 2026-12-14 (alpha)
+
+- Listen button under every answer of the tutor: reads it aloud with the voice of the browser (Web Speech API, the voice
+  is picked by the language of the site; Serbian Latin and Cyrillic both use a Serbian voice). New setting `speech`
+  (off / voice of the browser, on by default). Only the tutor's answer is read, never the student's work. The labs pass
+  `speech` and `speechlang` from `tutor::config()` to `mount()`.
+
 ## 0.2.1 – 2026-12-13 (alpha)
 
 - Floating translucent glassmorphism chatbot pill in the bottom-right corner with compact mode (`localStorage`),

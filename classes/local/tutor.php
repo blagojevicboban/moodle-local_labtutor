@@ -112,7 +112,10 @@ class tutor {
         if (!self::available($context, $questionid)) {
             return null;
         }
-        $cfg = ['contextid' => $context->id, 'name' => self::name(), 'ai' => self::ai_available($context)];
+        $cfg = ['contextid' => $context->id, 'name' => self::name(), 'ai' => self::ai_available($context),
+            'speech' => (get_config('local_labtutor', 'speech') ?: 'browser') === 'browser',
+            'speechlang' => current_language(),
+        ];
         if ($questionid > 0) {
             $cfg['questionid'] = $questionid;
         }

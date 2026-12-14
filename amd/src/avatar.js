@@ -37,11 +37,23 @@ const MAX_HISTORY_TURNS = 4;
 const COMPACT_KEY = 'local_labtutor_compact';
 const KEYS = [
     'asking', 'compact', 'disclosure', 'disclosure_rules', 'emptywork', 'expand',
-    'fallback1', 'fallback2', 'fallback3', 'typing',
+    'fallback1', 'fallback2', 'fallback3', 'typing', 'listen', 'stoplisten',
 ];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
 const RULES_AFTER = ['aioff', 'aifailed'];
+
+/**
+ * Pick the browser voice for a Moodle language code (sr_lt and sr_cr both speak Serbian), preferring natural voices.
+ *
+ * @param {string} moodlelang
+ * @returns {?SpeechSynthesisVoice} null when the browser has no voice for the language
+ */
+const pickVoice = (moodlelang) => {
+    const base = (moodlelang || document.documentElement.lang || 'en').split(/[-_]/)[0].toLowerCase();
+    const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().split(/[-_]/)[0] === base);
+    return voices.find((v) => /natural|online/i.test(v.name)) || voices[0] || null;
+};
 
 let strings = null;
 let instanceCount = 0;
@@ -167,10 +179,13 @@ const appendTyping = (thread, label) => {
  * @param {?function(): Promise<?HTMLElement>} [options.explain] an explanation the lab can give without AI, or null
  * @param {boolean} [options.first] put the tutor before the other content of the host (default: after it)
  * @param {number} [options.questionid] question id inside a quiz (0 outside a quiz)
+ * @param {boolean} [options.speech] show the Listen button (the voice of the browser)
+ * @param {string} [options.speechlang] Moodle language code of the answers
  * @returns {Promise<HTMLElement>} the tutor's element
  */
 export const mount = async(host, {
     contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, first = false, questionid = 0,
+    speech = false, speechlang = '',
 }) => {
     const s = await loadStrings(name);
     const wrapper = document.createElement('div');
@@ -214,6 +229,9 @@ export const mount = async(host, {
     applyCompact(compact);
 
     const setOpen = (open) => {
+        if (!open) {
+            stopSpeaking();
+        }
         panel.hidden = !open;
         openButton.setAttribute('aria-expanded', String(open));
     };
@@ -238,6 +256,60 @@ export const mount = async(host, {
     }
     host.addEventListener('pointerdown', () => activate(entry));
     host.addEventListener('focusin', () => activate(entry));
+
+    const canSpeak = speech && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    let speakingButton = null;
+
+    const stopSpeaking = () => {
+        if (canSpeak) {
+            window.speechSynthesis.cancel();
+        }
+        if (speakingButton) {
+            speakingButton.textContent = s.listen;
+            speakingButton.setAttribute('aria-pressed', 'false');
+            speakingButton = null;
+        }
+    };
+
+    /**
+     * Add a Listen button under a tutor message; it reads the message aloud with the voice of the browser.
+     *
+     * @param {HTMLElement} msg the message
+     * @param {string} text what to read
+     */
+    const addListen = (msg, text) => {
+        if (!canSpeak) {
+            return;
+        }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-link btn-sm local_labtutor-listen';
+        button.textContent = s.listen;
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', () => {
+            const wasMine = speakingButton === button;
+            stopSpeaking();
+            if (wasMine) {
+                return;
+            }
+            const utterance = new window.SpeechSynthesisUtterance(text);
+            const voice = pickVoice(speechlang);
+            if (voice) {
+                utterance.voice = voice;
+                utterance.lang = voice.lang;
+            }
+            utterance.addEventListener('end', () => {
+                if (speakingButton === button) {
+                    stopSpeaking();
+                }
+            });
+            speakingButton = button;
+            button.textContent = s.stoplisten;
+            button.setAttribute('aria-pressed', 'true');
+            window.speechSynthesis.speak(utterance);
+        });
+        msg.append(button);
+    };
 
     const formatHistory = () => history.map((t) => `Student: ${t.q}\nTutor: ${t.a}`).join('\n');
 
@@ -269,7 +341,8 @@ export const mount = async(host, {
             extra = null;
         }
         typingEl.remove();
-        appendMessage(bubble, 'tutor', s[`fallback${level}`], extra);
+        const msg = appendMessage(bubble, 'tutor', s[`fallback${level}`], extra);
+        addListen(msg, s[`fallback${level}`]);
         disclosure.textContent = s.disclosure_rules;
         showInteractiveAi(false);
         setState('hint');
@@ -283,7 +356,7 @@ export const mount = async(host, {
         };
         const result = await Ajax.call([{methodname: 'local_labtutor_ask', args}])[0];
         typingEl.remove();
-        appendMessage(bubble, 'tutor', result.text);
+        addListen(appendMessage(bubble, 'tutor', result.text), result.text);
         disclosure.textContent = s.disclosure;
         showInteractiveAi(true);
         setState(moodFor(result.text, problem));
@@ -344,6 +417,7 @@ export const mount = async(host, {
             setState('warn');
             return;
         }
+        stopSpeaking();
         busy = true;
         moreButton.disabled = true;
         sendButton.disabled = true;
