@@ -31,6 +31,15 @@ await mount(hostElement, {contextid, kind: 'algorithm', name, ai, lang: () => ''
 In PHP, `\local_labtutor\local\tutor::config($context)` returns the settings for the browser, or null when the tutor is off
 on the page. A new kind of lab is a line in `tutor::KINDS`.
 
+## Support the project
+
+This plugin is free and open source, and every feature in it stays free. If it is useful in your teaching, you can support its development:
+
+- [Sponsor on GitHub](https://github.com/sponsors/blagojevicboban)
+- [Donate via PayPal](https://paypal.me/blagojevicboban)
+
+A donation is voluntary. It does not unlock features or buy support. Bug reports and ideas are just as welcome in the issue tracker of this repository.
+
 ## License
 
 GNU GPL v3 or later. Author: Boban Blagojević.
