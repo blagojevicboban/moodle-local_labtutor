@@ -1,5 +1,7 @@
 # Lab tutor (local_labtutor)
 
+**Website:** [Lab tutor on CodeLab Edu](https://codelabedu.com/plugins#labtutor) · [free question packs](https://codelabedu.com/packs)
+
 A tutor character for the lab plugins of the CodeLab, Algorithm and other families. Next to an exercise the student sees
 a button with the tutor (by default Tesla, a stylised drawing; the name is a setting) and gets a hint in a speech bubble.
 
