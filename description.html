@@ -10,12 +10,11 @@
   <p><strong>Free and optional:</strong> the plugin has no subscription or external service of its own. When AI hints are enabled, it uses the AI provider configured by your site administrator in Moodle (Site administration, General, AI), who chooses the provider and controls its cost. Without an AI provider, the tutor still works using built-in rule-based hints.</p>
 
   <hr>
-  <p><strong>What's New in v0.2.1</strong></p>
+  <p><strong>What's New in v0.3.2</strong></p>
   <ul>
-    <li><strong>Floating glass chat UI and quick chips:</strong> translucent bottom-right chatbot pill with compact mode, scrollable chat thread with typing indicator and level badge, one-click quick-ask chips, and optional in-session follow-up questions under per-user and per-course hourly limits.</li>
-    <li><strong>Translations:</strong> added twelve more languages (15 total): German, French, Spanish, Italian, Portuguese, Polish, Croatian, Bosnian, Slovenian, Macedonian, Slovak and Czech.</li>
-    <li><strong>Opt-in quiz support:</strong> teachers can allow the tutor on individual Algorithm quiz questions using the question's AI hints option; all other quiz questions stay completely off with nothing loaded or sent.</li>
-    <li><strong>Security, cost control and themes:</strong> prompt inputs are fenced as untrusted data, administrators can set a per-course hourly limit alongside the per-user limit, and the avatar supports character states, dark theme, high contrast and reduced motion.</li>
+    <li><strong>Listen button:</strong> every answer of the tutor can be read aloud with the voice of the browser, in the language of the site. Only the tutor's answer is read, never the student's work. The administrator can switch it off, and the button is hidden when the browser has no voice for that language.</li>
+    <li><strong>Always visible:</strong> the tutor panel is no longer covered by neighbouring panes of a lab, also in full screen.</li>
+    <li><strong>Since 0.2.1:</strong> a floating chat with compact mode, hint level badge and one-click quick questions, and twelve more languages.</li>
   </ul>
 
   <hr>
@@ -24,6 +23,7 @@
     <li><strong>Three levels of help:</strong> level 1 asks a short guiding question, level 2 points to the place or concept to examine, and level 3 explains in words what to change and why. The tutor never gives the finished solution.</li>
     <li><strong>AI or rules:</strong> with a Moodle AI text-generation provider enabled, the tutor reads the exercise text, the student's current work and the lab's last error or test messages. Without an AI provider, or when the provider fails, it falls back to rule-based hints.</li>
     <li><strong>Safe by default:</strong> disabled until switched on by the site administrator, off in quizzes unless a teacher enables it per question, hourly request limit per user, capability <code>local/labtutor:ask</code>, and Moodle's AI policy must be accepted before the first AI request.</li>
+    <li><strong>Quizzes only by choice:</strong> teachers can allow the tutor on individual Algorithm quiz questions using the question's AI hints option; on all other questions nothing is loaded or sent.</li>
     <li><strong>Transparent character:</strong> styled SVG tutor avatar (Tesla by default, configurable name) always labelled as an AI or rule-based tutor inspired by Nikola Tesla, never claiming to be the real person.</li>
     <li><strong>Shared lab layer:</strong> currently used by <code>filter_algorithm</code> (editable exercises) and <code>qtype_algorithm</code> (opt-in quiz questions), with other interactive lab families ready to plug in.</li>
   </ul>
