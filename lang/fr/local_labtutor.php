@@ -60,6 +60,7 @@ $string['name'] = 'Nom du tuteur';
 $string['name_desc'] = 'Le nom affiché sur le bouton du tuteur et dans la bulle.';
 $string['pluginname'] = 'Tuteur de laboratoire';
 $string['privacy:metadata'] = 'Le tuteur de laboratoire ne stocke aucune donnée lui-même. Lorsque l\'IA du site répond, l\'exercice et le travail de l\'étudiant sont envoyés au fournisseur d\'IA et la requête est enregistrée par le sous-système IA de Moodle.';
+$string['runfirst'] = 'Exécutez d\'abord le programme, puis redemandez-moi. Quand je vois ce qu\'il affiche ou quelle erreur il signale, mon indice est plus précis.';
 $string['say_eq'] = 'est égal à';
 $string['say_ge'] = 'est supérieur ou égal à';
 $string['say_le'] = 'est inférieur ou égal à';

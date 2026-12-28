@@ -38,11 +38,14 @@ const MAX_HISTORY_TURNS = 4;
 const COMPACT_KEY = 'local_labtutor_compact';
 const KEYS = [
     'asking', 'compact', 'disclosure', 'disclosure_rules', 'emptywork', 'expand',
-    'fallback1', 'fallback2', 'fallback3', 'typing', 'listen', 'stoplisten', ...SAY_KEYS,
+    'fallback1', 'fallback2', 'fallback3', 'runfirst', 'typing', 'listen', 'stoplisten', ...SAY_KEYS,
 ];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
 const RULES_AFTER = ['aioff', 'aifailed'];
+
+/** Kinds of lab where the student runs the work: without the messages of a run the AI only guesses. */
+const RUN_KINDS = ['codelab'];
 
 let strings = null;
 let instanceCount = 0;
@@ -202,6 +205,8 @@ export const mount = async(host, {
     const sendButton = wrapper.querySelector('[data-action="send"]');
     let level = 0;
     let lastWork = null;
+    // The work for which the tutor already asked the student to run it first.
+    let runFirstWork = null;
     let busy = false;
     let history = [];
     let compact = readCompact();
@@ -397,6 +402,33 @@ export const mount = async(host, {
         return false;
     };
 
+    /**
+     * Can the AI answer, but the lab has no message of a run yet?
+     *
+     * @returns {boolean}
+     */
+    const notRunYet = () => ai && RUN_KINDS.includes(kind) && !(getProblem() || '').trim();
+
+    /**
+     * Ask the student to run the program first. It is said once for the same work and is no level of help: asking again
+     * gives the first hint, so a student who cannot run the program is not stuck.
+     *
+     * @param {string} work
+     */
+    const askToRun = (work) => {
+        runFirstWork = work;
+        lastWork = work;
+        level = 0;
+        history = [];
+        bubble.replaceChildren();
+        addListen(appendMessage(bubble, 'tutor', s.runfirst), s.runfirst);
+        disclosure.textContent = '';
+        levelBadge.hidden = true;
+        moreButton.hidden = false;
+        showInteractiveAi(false);
+        setState('hint');
+    };
+
     const ask = async(question = '') => {
         if (busy) {
             return;
@@ -413,6 +445,10 @@ export const mount = async(host, {
             return;
         }
         stopSpeaking();
+        if (!question && (level === 0 || work !== lastWork) && work !== runFirstWork && notRunYet()) {
+            askToRun(work);
+            return;
+        }
         busy = true;
         moreButton.disabled = true;
         sendButton.disabled = true;
@@ -457,7 +493,9 @@ export const mount = async(host, {
         if (panel.hidden) {
             setOpen(true);
             const work = (getWork() || '').trim();
-            if (level === 0 || work !== lastWork) {
+            // The request to run the program first stays until the student runs it, changes it or asks for more help.
+            const waiting = level === 0 && work !== '' && work === runFirstWork && notRunYet();
+            if (!waiting && (level === 0 || work !== lastWork)) {
                 ask();
             }
         } else {

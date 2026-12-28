@@ -60,6 +60,7 @@ $string['name'] = 'Jméno tutora';
 $string['name_desc'] = 'Jméno zobrazené na tlačítku tutora a v bublině.';
 $string['pluginname'] = 'Laboratorní tutor';
 $string['privacy:metadata'] = 'Laboratorní tutor sám neukládá žádná data. Při odpovědi pomocí AI webu se zadání a práce studenta odesílají poskytovateli AI a požadavek zaznamenává AI subsystém Moodlu.';
+$string['runfirst'] = 'Nejprve spusťte program a pak se mě zeptejte znovu. Když vidím, co vypisuje nebo jakou chybu hlásí, je nápověda přesnější.';
 $string['say_eq'] = 'se rovná';
 $string['say_ge'] = 'je větší nebo rovno';
 $string['say_le'] = 'je menší nebo rovno';

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 – 2026-12-28 (alpha)
+
+- CodeLab examples with the AI: when the program was not run yet, the tutor first asks the student to run it, because
+  without the compiler messages or the output the hint of the AI is a guess. It is said once for the same program, uses
+  no request to the AI and no level of help; More help then gives the first hint even without a run. New string
+  `runfirst` in all 15 languages.
+
 ## 0.4.0 – 2026-12-28 (alpha)
 
 - Listen button: when the browser has no Serbian voice, a Croatian or Bosnian one reads the answer (Cyrillic text is

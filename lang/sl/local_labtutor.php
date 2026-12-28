@@ -60,6 +60,7 @@ $string['name'] = 'Ime tutorja';
 $string['name_desc'] = 'Ime, prikazano na gumbu tutorja in v oblačku.';
 $string['pluginname'] = 'Laboratorijski tutor';
 $string['privacy:metadata'] = 'Laboratorijski tutor sam ne shranjuje podatkov. Ko odgovarja UI spletnega mesta, se naloga in delo učenca pošljeta ponudniku UI, zahtevo pa zabeleži podsistem UI v Moodlu.';
+$string['runfirst'] = 'Najprej zaženite program, nato me vprašajte znova. Ko vidim, kaj izpiše ali katero napako javi, je namig natančnejši.';
 $string['say_eq'] = 'je enako';
 $string['say_ge'] = 'je večje ali enako';
 $string['say_le'] = 'je manjše ali enako';

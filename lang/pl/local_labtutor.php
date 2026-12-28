@@ -60,6 +60,7 @@ $string['name'] = 'Imię tutora';
 $string['name_desc'] = 'Imię wyświetlane na przycisku tutora i w dymku.';
 $string['pluginname'] = 'Tutor laboratorium';
 $string['privacy:metadata'] = 'Tutor laboratorium sam nie przechowuje żadnych danych. Gdy odpowiada AI witryny, treść zadania i praca ucznia są wysyłane do dostawcy AI, a zapytanie rejestruje podsystem AI Moodle.';
+$string['runfirst'] = 'Najpierw uruchom program, a potem zapytaj mnie ponownie. Gdy widzę, co wypisuje lub jaki błąd zgłasza, podpowiedź jest dokładniejsza.';
 $string['say_eq'] = 'równa się';
 $string['say_ge'] = 'jest większe lub równe';
 $string['say_le'] = 'jest mniejsze lub równe';

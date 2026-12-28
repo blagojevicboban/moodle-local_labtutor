@@ -60,6 +60,7 @@ $string['name'] = 'Name des Tutors';
 $string['name_desc'] = 'Der Name, der auf der Schaltfläche und in der Sprechblase angezeigt wird.';
 $string['pluginname'] = 'Labortutor';
 $string['privacy:metadata'] = 'Der Labortutor speichert selbst keine Daten. Wenn die KI der Website antwortet, werden Aufgabe und Arbeit an den KI-Anbieter gesendet und die Anfrage wird vom Moodle-KI-Subsystem protokolliert.';
+$string['runfirst'] = 'Führen Sie zuerst das Programm aus und fragen Sie mich dann noch einmal. Wenn ich sehe, was es ausgibt oder welchen Fehler es meldet, ist mein Hinweis genauer.';
 $string['say_eq'] = 'ist gleich';
 $string['say_ge'] = 'ist größer oder gleich';
 $string['say_le'] = 'ist kleiner oder gleich';
