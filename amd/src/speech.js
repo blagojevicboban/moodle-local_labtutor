@@ -1,0 +1,102 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * What the Listen button says and with which voice of the browser. Pure functions, without Moodle or the DOM, so that
+ * tests/speech.test.mjs can run them in Node.
+ *
+ * @module     local_labtutor/speech
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/** Languages close enough to read the text when the browser has no voice for its own language, the best first. */
+const FALLBACKS = {sr: ['hr', 'bs']};
+
+/** Comparison operators of the code in the hints, with the string that says them. */
+const OPERATORS = {
+    '<=': 'say_le', '≤': 'say_le',
+    '>=': 'say_ge', '≥': 'say_ge',
+    '==': 'say_eq', '===': 'say_eq',
+    '!=': 'say_ne', '!==': 'say_ne', '≠': 'say_ne',
+};
+
+/** Serbian Cyrillic letters in the Latin script. */
+const LATIN = {
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'ђ': 'đ', 'е': 'e', 'ж': 'ž', 'з': 'z', 'и': 'i',
+    'ј': 'j', 'к': 'k', 'л': 'l', 'љ': 'lj', 'м': 'm', 'н': 'n', 'њ': 'nj', 'о': 'o', 'п': 'p', 'р': 'r',
+    'с': 's', 'т': 't', 'ћ': 'ć', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'c', 'ч': 'č', 'џ': 'dž', 'ш': 'š',
+};
+
+/** The strings speakable() needs. */
+export const SAY_KEYS = ['say_eq', 'say_ge', 'say_le', 'say_ne'];
+
+/**
+ * The language without the script or the region: sr for sr_lt, sr_cr and sr-RS.
+ *
+ * @param {string} code
+ * @returns {string}
+ */
+const baseOf = (code) => code.split(/[-_]/)[0].toLowerCase();
+
+/**
+ * Pick the voice for a Moodle language code, preferring natural voices. Serbian falls back to a Croatian or Bosnian voice.
+ *
+ * @param {Array<{name: string, lang: string}>} voices the voices of the browser
+ * @param {string} moodlelang
+ * @returns {?Object} null when no voice can read the language
+ */
+export const pickVoice = (voices, moodlelang) => {
+    const base = baseOf(moodlelang);
+    for (const code of [base, ...(FALLBACKS[base] || [])]) {
+        const matching = voices.filter((v) => baseOf(v.lang) === code);
+        if (matching.length) {
+            return matching.find((v) => /natural|online/i.test(v.name)) || matching[0];
+        }
+    }
+    return null;
+};
+
+/**
+ * Serbian Cyrillic text in the Latin script; other characters stay.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export const toLatin = (text) => text.replace(/[\u0400-\u04FF]/g, (letter) => {
+    const lower = letter.toLowerCase();
+    const latin = LATIN[lower];
+    if (!latin) {
+        return letter;
+    }
+    return letter === lower ? latin : latin[0].toUpperCase() + latin.slice(1);
+});
+
+/**
+ * The text as the voice should read it: comparison operators in words, and Serbian Cyrillic in the Latin script when a
+ * voice of another language reads it.
+ *
+ * @param {string} text
+ * @param {Object<string, string>} words the strings of SAY_KEYS
+ * @param {string} moodlelang language of the text
+ * @param {string} voicelang language of the voice
+ * @returns {string}
+ */
+export const speakable = (text, words, moodlelang, voicelang) => {
+    // A whole run of operator characters is matched, so => or >>= is never read as a comparison.
+    const said = text.replace(/ *([<>=!≤≥≠]+) */g, (all, operator) => (Object.hasOwn(OPERATORS, operator)
+        ? ` ${words[OPERATORS[operator]]} ` : all));
+    return baseOf(moodlelang) === 'sr' && baseOf(voicelang) !== 'sr' ? toLatin(said) : said;
+};

@@ -30,6 +30,7 @@ import ModalEvents from 'core/modal_events';
 import PolicyModal from 'core_ai/policymodal';
 import Templates from 'core/templates';
 import {getString, getStrings} from 'core/str';
+import {pickVoice, SAY_KEYS, speakable} from 'local_labtutor/speech';
 
 const COMPONENT = 'local_labtutor';
 const MAX_LEVEL = 3;
@@ -37,23 +38,11 @@ const MAX_HISTORY_TURNS = 4;
 const COMPACT_KEY = 'local_labtutor_compact';
 const KEYS = [
     'asking', 'compact', 'disclosure', 'disclosure_rules', 'emptywork', 'expand',
-    'fallback1', 'fallback2', 'fallback3', 'typing', 'listen', 'stoplisten',
+    'fallback1', 'fallback2', 'fallback3', 'typing', 'listen', 'stoplisten', ...SAY_KEYS,
 ];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
 const RULES_AFTER = ['aioff', 'aifailed'];
-
-/**
- * Pick the browser voice for a Moodle language code (sr_lt and sr_cr both speak Serbian), preferring natural voices.
- *
- * @param {string} moodlelang
- * @returns {?SpeechSynthesisVoice} null when the browser has no voice for the language
- */
-const pickVoice = (moodlelang) => {
-    const base = (moodlelang || document.documentElement.lang || 'en').split(/[-_]/)[0].toLowerCase();
-    const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().split(/[-_]/)[0] === base);
-    return voices.find((v) => /natural|online/i.test(v.name)) || voices[0] || null;
-};
 
 let strings = null;
 let instanceCount = 0;
@@ -257,6 +246,8 @@ export const mount = async(host, {
     host.addEventListener('focusin', () => activate(entry));
 
     const canSpeak = speech && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    const textlang = speechlang || document.documentElement.lang || 'en';
+    const currentVoice = () => pickVoice(window.speechSynthesis.getVoices(), textlang);
     let speakingButton = null;
 
     const stopSpeaking = () => {
@@ -285,10 +276,10 @@ export const mount = async(host, {
         button.className = 'btn btn-link btn-sm local_labtutor-listen';
         button.textContent = s.listen;
         button.setAttribute('aria-pressed', 'false');
-        // Without a voice for the language of the site the button would read with a foreign accent: hide it. The voices
+        // Without a voice that can read the language of the site the button would only mangle it: hide it. The voices
         // of some browsers load late, so look again when they change.
         const refresh = () => {
-            button.hidden = pickVoice(speechlang) === null;
+            button.hidden = currentVoice() === null;
         };
         refresh();
         window.speechSynthesis.addEventListener('voiceschanged', refresh);
@@ -298,8 +289,8 @@ export const mount = async(host, {
             if (wasMine) {
                 return;
             }
-            const utterance = new window.SpeechSynthesisUtterance(text);
-            const voice = pickVoice(speechlang);
+            const voice = currentVoice();
+            const utterance = new window.SpeechSynthesisUtterance(speakable(text, s, textlang, voice.lang));
             utterance.voice = voice;
             utterance.lang = voice.lang;
             utterance.addEventListener('end', () => {

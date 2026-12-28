@@ -1,0 +1,70 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Tests of the Listen button's text and voice: node --test tests/speech.test.mjs
+ *
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {test} from 'node:test';
+
+// The AMD source is an ES module in a .js file without a package.json, so it is loaded as a data URL.
+const source = readFileSync(new URL('../amd/src/speech.js', import.meta.url));
+const {pickVoice, speakable, toLatin} = await import(`data:text/javascript;base64,${source.toString('base64')}`);
+
+const words = {'say_eq': 'jednako', 'say_ge': 'veće ili jednako', 'say_le': 'manje ili jednako', 'say_ne': 'nije jednako'};
+const voice = (name, lang) => ({name, lang});
+const en = voice('Zira', 'en-US');
+const hr = voice('Matej', 'hr-HR');
+const bs = voice('Goran', 'bs_BA');
+const sr = voice('Sophie', 'sr-RS');
+const srNatural = voice('Nicholas Online (Natural)', 'sr-Latn-RS');
+
+test('a voice of the language itself wins, a natural one first', () => {
+    assert.equal(pickVoice([en, hr, sr, srNatural], 'sr_lt'), srNatural);
+    assert.equal(pickVoice([hr, sr], 'sr_cr'), sr);
+});
+
+test('Serbian falls back to Croatian, then Bosnian', () => {
+    assert.equal(pickVoice([en, bs, hr], 'sr_cr'), hr);
+    assert.equal(pickVoice([en, bs], 'sr_lt'), bs);
+});
+
+test('no voice for the language, and no fallback for other languages', () => {
+    assert.equal(pickVoice([en], 'sr_lt'), null);
+    assert.equal(pickVoice([], 'en'), null);
+    assert.equal(pickVoice([sr, hr], 'mk'), null);
+});
+
+test('comparison operators are read in words', () => {
+    assert.equal(speakable('Uslov i <= n, a==b.', words, 'sr_lt', 'sr-RS'), 'Uslov i manje ili jednako n, a jednako b.');
+    assert.equal(speakable('x≥0 i y !== 1', words, 'sr_lt', 'sr-RS'), 'x veće ili jednako 0 i y nije jednako 1');
+});
+
+test('other code stays as it is', () => {
+    for (const text of ['x => x + 1', 'a >>= 1', 'n = 5', 'vector<int> v', 'a <=> b', 'Bravo!']) {
+        assert.equal(speakable(text, words, 'sr_lt', 'sr-RS'), text);
+    }
+});
+
+test('Cyrillic is changed only for a voice of another language', () => {
+    assert.equal(speakable('Његов џеп', words, 'sr_cr', 'hr-HR'), 'Njegov džep');
+    assert.equal(speakable('Његов џеп', words, 'sr_cr', 'sr-RS'), 'Његов џеп');
+    assert.equal(speakable('Петља', words, 'mk', 'bg-BG'), 'Петља');
+    assert.equal(toLatin('Љубав, Ђурђевак, чвор, ЋУП n1'), 'Ljubav, Đurđevak, čvor, ĆUP n1');
+});

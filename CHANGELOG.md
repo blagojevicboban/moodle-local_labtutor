@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 – 2026-12-28 (alpha)
+
+- Listen button: when the browser has no Serbian voice, a Croatian or Bosnian one reads the answer (Cyrillic text is
+  given to it in the Latin script). Before, the button was hidden.
+- Comparison operators in an answer (`<=`, `>=`, `==`, `!=`) are read in words, in the language of the site (new strings
+  `say_*` in all 15 languages). The text on the screen does not change.
+
 ## 0.3.2 – 2026-12-14 (alpha)
 
 - The Listen button is hidden when the browser has no voice for the language of the site (it would read with a foreign

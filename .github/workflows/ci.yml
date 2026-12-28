@@ -69,6 +69,10 @@ jobs:
           DB: ${{ matrix.database }}
           MOODLE_BRANCH: ${{ matrix.moodle-branch }}
 
+      - name: JavaScript unit tests
+        if: ${{ !cancelled() }}
+        run: node --test plugin/tests/speech.test.mjs
+
       - name: PHP Lint
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci phplint
