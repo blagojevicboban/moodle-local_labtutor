@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 – 2026-12-28 (alpha)
+
+- Hints of the AI in Serbian use the words of the school books for the terms of programming (nadjačati, nasleđivanje,
+  petlja, uslov ...): the prompt gives them in the script of the answer. Small models invented words before.
+
 ## 0.4.1 – 2026-12-28 (alpha)
 
 - CodeLab examples with the AI: when the program was not run yet, the tutor first asks the student to run it, because
