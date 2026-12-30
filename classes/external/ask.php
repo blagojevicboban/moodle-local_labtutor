@@ -90,11 +90,12 @@ class ask extends external_api {
         if (!tutor::available($context, $params['questionid'])) {
             throw new \moodle_exception('aioff', 'local_labtutor');
         }
-        if (tutor::open_quiz_without_hints($context)) {
-            throw new \moodle_exception('openquiz', 'local_labtutor');
-        }
-        if (!tutor::ai_available($context)) {
+        if (!tutor::provider_available($context)) {
             throw new \moodle_exception('aioff', 'local_labtutor');
+        }
+        $quizname = tutor::open_quiz_name($context);
+        if ($quizname !== null) {
+            throw new \moodle_exception('openquiz', 'local_labtutor', '', $quizname);
         }
         if (!\core_ai\manager::get_user_policy_status((int) $USER->id)) {
             throw new \moodle_exception('aipolicy', 'local_labtutor');

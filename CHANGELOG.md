@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 – 2026-12-30 (alpha)
+
+- Quizzes: the message about the open quiz names the quiz. An attempt the student cannot return to (left the course, hidden
+  quiz) and an attempt of a teacher no longer keep the AI off, and a site without an AI provider shows no message about paused AI.
+- Removing Markdown from an answer no longer changes code: `a**2 + b**2` and `__init__` stay as they are.
+- The labs pass `openquiz` from `tutor::config()` as text (empty when the AI is not paused).
+
 ## 0.5.0 – 2026-12-30 (alpha)
 
 - Quizzes: an open quiz attempt without AI hints now pauses AI across all courses and shows a clear `openquiz` notice

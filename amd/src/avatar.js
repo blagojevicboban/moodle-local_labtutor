@@ -38,7 +38,7 @@ const MAX_HISTORY_TURNS = 4;
 const COMPACT_KEY = 'local_labtutor_compact';
 const KEYS = [
     'asking', 'compact', 'disclosure', 'disclosure_other', 'disclosure_rules', 'disclosure_rules_other', 'emptywork',
-    'expand', 'fallback1', 'fallback2', 'fallback3', 'openquiz', 'runfirst', 'typing', 'listen', 'stoplisten', ...SAY_KEYS,
+    'expand', 'fallback1', 'fallback2', 'fallback3', 'runfirst', 'typing', 'listen', 'stoplisten', ...SAY_KEYS,
 ];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
@@ -170,7 +170,7 @@ const appendTyping = (thread, label) => {
  * @param {function(): string} options.getProblem what the lab said last (compiler messages, results of checks)
  * @param {?function(): Promise<?HTMLElement>} [options.explain] an explanation the lab can give without AI, or null
  * @param {?function(): string} [options.getOutcome] last run outcome from the lab ('ok', 'error', ''), or null
- * @param {boolean} [options.openquiz] whether AI is paused because of an open quiz without AI hints
+ * @param {string} [options.openquiz] why the AI is paused (an open quiz without AI hints), empty when it is not
  * @param {number} [options.questionid] question id inside a quiz (0 outside a quiz)
  * @param {boolean} [options.speech] show the Listen button (the voice of the browser)
  * @param {string} [options.speechlang] Moodle language code of the answers
@@ -178,7 +178,7 @@ const appendTyping = (thread, label) => {
  */
 export const mount = async(host, {
     contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, getOutcome = null,
-    openquiz = false, questionid = 0, speech = false, speechlang = '',
+    openquiz = '', questionid = 0, speech = false, speechlang = '',
 }) => {
     const s = await loadStrings(name);
     const wrapper = document.createElement('div');
@@ -215,7 +215,7 @@ export const mount = async(host, {
     let runFirstWork = null;
     let busy = false;
     let history = [];
-    let openquizActive = Boolean(openquiz);
+    let openquizText = openquiz;
     let openquizShown = false;
     let compact = readCompact();
 
@@ -361,15 +361,15 @@ export const mount = async(host, {
             extra = null;
         }
         typingEl.remove();
-        if (openquizActive && !openquizShown) {
-            appendMessage(bubble, 'tutor', s.openquiz);
+        if (openquizText && !openquizShown) {
+            appendMessage(bubble, 'tutor', openquizText);
             openquizShown = true;
         }
         const msg = appendMessage(bubble, 'tutor', s[`fallback${level}`], extra);
         addListen(msg, s[`fallback${level}`]);
         disclosure.textContent = rulesDisclosure;
         showInteractiveAi(false);
-        setState(openquizActive ? 'warn' : 'hint');
+        setState(openquizText ? 'warn' : 'hint');
     };
 
     const fromAi = async(work, question, typingEl) => {
@@ -380,6 +380,7 @@ export const mount = async(host, {
         };
         const result = await Ajax.call([{methodname: 'local_labtutor_ask', args}])[0];
         typingEl.remove();
+        openquizText = '';
         const clean = plainText(result.text);
         addListen(appendMessage(bubble, 'tutor', clean), clean);
         disclosure.textContent = aiDisclosure;
@@ -417,7 +418,7 @@ export const mount = async(host, {
             return true;
         }
         if (e && e.errorcode === 'openquiz') {
-            openquizActive = true;
+            openquizText = e.message;
             await fromRules(typingEl);
             return false;
         }

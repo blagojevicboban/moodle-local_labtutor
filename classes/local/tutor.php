@@ -89,17 +89,29 @@ class tutor {
     /**
      * Has the user an open quiz attempt with a question that does not allow AI hints?
      *
-     * The page the browser sends cannot be trusted: during a quiz a student could send the context of a course (even
-     * another course). So all open non-preview quiz attempts of the user are checked. The quiz of the page itself is
-     * left out, because allowed_in_quiz() decides about its questions.
-     *
      * @param \context $context the page
      * @return bool
      */
     public static function open_quiz_without_hints(\context $context): bool {
+        return self::open_quiz_name($context) !== null;
+    }
+
+    /**
+     * The name of a quiz in which the user has an open attempt with a question that does not allow AI hints.
+     *
+     * The page the browser sends cannot be trusted: during a quiz a student could send the context of a course (even
+     * another course). So all open non-preview quiz attempts of the user are checked. The quiz of the page itself is
+     * left out, because allowed_in_quiz() decides about its questions. An attempt that the user cannot return to (no
+     * longer enrolled, hidden quiz) does not count: the user could never finish it, and the AI would stay off for good.
+     * Nor does an attempt of a teacher, who can see the questions anyway.
+     *
+     * @param \context $context the page
+     * @return string|null plain text, null when there is no such attempt
+     */
+    public static function open_quiz_name(\context $context): ?string {
         global $DB, $USER;
         if (!$DB->get_manager()->table_exists('quiz_attempts')) {
-            return false;
+            return null;
         }
         $params = ['userid' => $USER->id];
         $where = '';
@@ -113,28 +125,49 @@ class tutor {
                                           FROM {qtype_algorithm_options} o
                                          WHERE o.questionid = qa.questionid AND o.aihints = 1)';
         }
-        $sql = "SELECT 1
+        $sql = "SELECT DISTINCT q.id, q.name, q.course
                   FROM {quiz_attempts} a
                   JOIN {quiz} q ON q.id = a.quiz
                   JOIN {question_attempts} qa ON qa.questionusageid = a.uniqueid
                   JOIN {question} qu ON qu.id = qa.questionid
                  WHERE a.userid = :userid AND a.preview = 0 AND a.state IN ('inprogress', 'overdue')
-                       AND qu.qtype <> 'description' $where";
-        return $DB->record_exists_sql($sql, $params);
+                       AND qu.qtype <> 'description' $where
+              ORDER BY q.id";
+        foreach ($DB->get_records_sql($sql, $params) as $quiz) {
+            $coursectx = \context_course::instance($quiz->course, IGNORE_MISSING);
+            if (
+                !$coursectx
+                || (!is_enrolled($coursectx, $USER, '', true) && !has_capability('moodle/course:view', $coursectx))
+            ) {
+                continue;
+            }
+            $quizcm = get_fast_modinfo($quiz->course)->instances['quiz'][$quiz->id] ?? null;
+            if ($quizcm && $quizcm->uservisible && !has_capability('mod/quiz:preview', $quizcm->context)) {
+                return format_string($quiz->name, true, ['context' => $quizcm->context, 'escape' => false]);
+            }
+        }
+        return null;
     }
 
     /**
-     * Can the tutor use an AI provider of the site here (setting on, provider generates text and is allowed, and the user
-     * is not in the middle of a quiz without hints)?
+     * Can the tutor use an AI provider of the site here (see provider_available()), and is the user not in the middle of a
+     * quiz without hints?
      *
      * @param \context $context the page
      * @return bool
      */
     public static function ai_available(\context $context): bool {
+        return self::provider_available($context) && !self::open_quiz_without_hints($context);
+    }
+
+    /**
+     * Is the setting on, and does the site have a provider that generates text and is allowed on this page?
+     *
+     * @param \context $context the page
+     * @return bool
+     */
+    public static function provider_available(\context $context): bool {
         if (!get_config('local_labtutor', 'useai') || !class_exists('\core_ai\manager')) {
-            return false;
-        }
-        if (self::open_quiz_without_hints($context)) {
             return false;
         }
         try {
@@ -172,9 +205,11 @@ class tutor {
         if (!self::available($context, $questionid)) {
             return null;
         }
-        $openquiz = (bool) get_config('local_labtutor', 'useai') && self::open_quiz_without_hints($context);
-        $cfg = ['contextid' => $context->id, 'name' => self::name(), 'ai' => self::ai_available($context),
-            'openquiz' => $openquiz,
+        $ai = self::provider_available($context);
+        // The message about the open quiz only makes sense where the AI would answer without it.
+        $quizname = $ai ? self::open_quiz_name($context) : null;
+        $cfg = ['contextid' => $context->id, 'name' => self::name(), 'ai' => $ai && $quizname === null,
+            'openquiz' => $quizname === null ? '' : get_string('openquiz', 'local_labtutor', $quizname),
             'speech' => (get_config('local_labtutor', 'speech') ?: 'browser') === 'browser',
             'speechlang' => current_language(),
         ];

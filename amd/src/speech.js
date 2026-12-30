@@ -85,7 +85,8 @@ export const toLatin = (text) => text.replace(/[\u0400-\u04FF]/g, (letter) => {
 });
 
 /**
- * Remove common Markdown markers (fenced/inline code, bold, headings) while leaving normal code operators like * alone.
+ * Remove common Markdown markers (fenced/inline code, bold, headings). Code stays as it is: a power (a**2 + b**2) and a
+ * Python name such as __init__ are not bold text.
  *
  * @param {string} text
  * @returns {string}
@@ -93,8 +94,7 @@ export const toLatin = (text) => text.replace(/[\u0400-\u04FF]/g, (letter) => {
 export const plainText = (text) => text
     .replace(/```[^\n]*\n?([\s\S]*?)```/g, '$1')
     .replace(/`([^`\n]+)`/g, '$1')
-    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
-    .replace(/__([^_\n]+)__/g, '$1')
+    .replace(/(^|[^\p{L}\p{N}_)\]*])\*\*(?=[^\s*])([^*\n]*[^\s*])\*\*(?![\p{L}\p{N}_(*])/gmu, '$1$2')
     .replace(/^#{1,6}\s+/gm, '')
     .trim();
 

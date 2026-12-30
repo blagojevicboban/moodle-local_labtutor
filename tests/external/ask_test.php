@@ -167,6 +167,11 @@ final class ask_test extends \advanced_testcase {
             $this->fail('Expected moodle_exception for openquiz');
         } catch (\moodle_exception $e) {
             $this->assertSame('openquiz', $e->errorcode);
+            // The message names the quiz, also in the settings of the page.
+            $this->assertStringContainsString($quiz->name, $e->getMessage());
+            $config = \local_labtutor\local\tutor::config($context);
+            $this->assertFalse($config['ai']);
+            $this->assertStringContainsString($quiz->name, $config['openquiz']);
             $this->assertTrue(\local_labtutor\local\tutor::take_request((int) $user->id));
         } finally {
             \core\di::reset_container();

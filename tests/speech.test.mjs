@@ -71,7 +71,11 @@ test('Cyrillic is changed only for a voice of another language', () => {
 
 test('plainText strips Markdown while keeping code operators intact', () => {
     assert.equal(plainText('Proveri **uslov** u `for` petlji.'), 'Proveri uslov u for petlji.');
-    assert.equal(plainText('### Savet\nKoristi __indeks__ `i <= n`.'), 'Savet\nKoristi indeks i <= n.');
+    assert.equal(plainText('### Savet\nKoristi `i <= n`.'), 'Savet\nKoristi i <= n.');
     assert.equal(plainText('```cpp\nint x = a * b;\n```'), 'int x = a * b;');
     assert.equal(plainText('Proizvod a * b i pokazivač int *p ostaju isti.'), 'Proizvod a * b i pokazivač int *p ostaju isti.');
+    assert.equal(plainText('**Uslov** nije dobar, (**vidi**).'), 'Uslov nije dobar, (vidi).');
+    for (const text of ['a**2 + b**2 == c**2', '2**3**4', 'metoda __init__ i __name__', 'f(**a) i g(**b)']) {
+        assert.equal(plainText(text), text);
+    }
 });

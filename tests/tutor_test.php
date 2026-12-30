@@ -243,12 +243,12 @@ final class tutor_test extends \advanced_testcase {
         // The page of the quiz itself is decided by the option of the question.
         $this->assertFalse(tutor::open_quiz_without_hints($quizctx));
 
-        // Config reports openquiz so the UI can tell the student why AI is paused.
+        // Without an AI provider there is nothing to pause, so the student gets no message about the quiz.
         set_config('enabled', 1, 'local_labtutor');
         set_config('useai', 1, 'local_labtutor');
         $cfg = tutor::config($context);
         $this->assertFalse($cfg['ai']);
-        $this->assertTrue($cfg['openquiz']);
+        $this->assertSame('', $cfg['openquiz']);
 
         // Another student is not affected.
         $this->setUser($classmate);
@@ -263,8 +263,25 @@ final class tutor_test extends \advanced_testcase {
             $this->assertTrue(tutor::open_quiz_without_hints($context));
         }
 
+        // An attempt the student cannot return to does not count: a hidden quiz, a course the student has left.
+        set_coursemodule_visible($quiz->cmid, 0);
+        $this->assertFalse(tutor::open_quiz_without_hints($system));
+        set_coursemodule_visible($quiz->cmid, 1);
+        $this->assertSame($quiz->name, tutor::open_quiz_name($system));
+        $instance = $DB->get_record('enrol', ['courseid' => $course->id, 'enrol' => 'manual'], '*', MUST_EXIST);
+        enrol_get_plugin('manual')->unenrol_user($instance, $user->id);
+        $this->assertFalse(tutor::open_quiz_without_hints($system));
+        $gen->enrol_user($user->id, $course->id, 'student');
+        $this->assertTrue(tutor::open_quiz_without_hints($system));
+
         // After the attempt is finished the AI is back.
         $DB->set_field('quiz_attempts', 'state', 'finished', ['id' => $attempt->id]);
+        $this->assertFalse(tutor::open_quiz_without_hints($context));
+
+        // A forgotten attempt of a teacher does not switch the AI off.
+        $DB->set_field('quiz_attempts', 'state', 'inprogress', ['id' => $attempt->id]);
+        $this->assertTrue(tutor::open_quiz_without_hints($context));
+        $gen->enrol_user($user->id, $course->id, 'editingteacher');
         $this->assertFalse(tutor::open_quiz_without_hints($context));
     }
 
