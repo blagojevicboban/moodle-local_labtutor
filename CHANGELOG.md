@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3 – 2026-12-30 (alpha)
+
+- Privacy API: the plugin declares that the exercise and the work of the student go to the AI subsystem of Moodle
+  (core_ai) when the AI answers. Before, it only said that it stores nothing.
+- Quizzes: while a student has an open quiz attempt with a question that does not allow AI hints, the AI does not answer
+  anywhere in that course; the tutor gives hints from rules. Before, a request with the context of the course went through.
+
 ## 0.4.2 – 2026-12-28 (alpha)
 
 - Hints of the AI in Serbian use the words of the school books for the terms of programming (nadjačati, nasleđivanje,

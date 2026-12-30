@@ -199,4 +199,71 @@ final class tutor_test extends \advanced_testcase {
         $this->assertStringContainsString('<student_question>', $prompt);
         $this->assertStringContainsString('Why does the loop stop early?', $prompt);
     }
+
+    /**
+     * An open quiz attempt without AI hints switches the AI off in the whole course, whatever context the browser sends.
+     */
+    public function test_open_quiz_without_hints(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+        $this->resetAfterTest();
+        $gen = $this->getDataGenerator();
+        $course = $gen->create_course();
+        $othercourse = $gen->create_course();
+        $user = $gen->create_and_enrol($course, 'student');
+        $classmate = $gen->create_and_enrol($course, 'student');
+        $quiz = $gen->create_module('quiz', ['course' => $course->id, 'questionsperpage' => 0, 'sumgrades' => 1, 'grade' => 10]);
+        $qgen = $gen->get_plugin_generator('core_question');
+        $cat = $qgen->create_question_category();
+        $question = $qgen->create_question('shortanswer', null, ['category' => $cat->id]);
+        quiz_add_quiz_question($question->id, $quiz);
+        $context = \context_course::instance($course->id);
+        $quizctx = \context_module::instance($quiz->cmid);
+        $system = \context_system::instance();
+
+        $this->setUser($user);
+        $this->assertFalse(tutor::open_quiz_without_hints($context));
+
+        $quizobj = \mod_quiz\quiz_settings::create($quiz->id, $user->id);
+        $attempt = quiz_prepare_and_start_new_attempt($quizobj, 1, null);
+        $this->assertTrue(tutor::open_quiz_without_hints($context));
+        $this->assertTrue(tutor::open_quiz_without_hints($system));
+        $this->assertTrue(tutor::open_quiz_without_hints(\context_course::instance(SITEID)));
+        $this->assertFalse(tutor::open_quiz_without_hints(\context_course::instance($othercourse->id)));
+        // The page of the quiz itself is decided by the option of the question.
+        $this->assertFalse(tutor::open_quiz_without_hints($quizctx));
+
+        // Another student is not affected.
+        $this->setUser($classmate);
+        $this->assertFalse(tutor::open_quiz_without_hints($context));
+        $this->setUser($user);
+
+        // A quiz in which the question allows hints does not switch the AI off.
+        if (isset($DB->get_columns('qtype_algorithm_options')['aihints'])) {
+            $optid = $DB->insert_record('qtype_algorithm_options', (object) ['questionid' => $question->id, 'aihints' => 1]);
+            $this->assertFalse(tutor::open_quiz_without_hints($context));
+            $DB->set_field('qtype_algorithm_options', 'aihints', 0, ['id' => $optid]);
+            $this->assertTrue(tutor::open_quiz_without_hints($context));
+        }
+
+        // After the attempt is finished the AI is back.
+        $DB->set_field('quiz_attempts', 'state', 'finished', ['id' => $attempt->id]);
+        $this->assertFalse(tutor::open_quiz_without_hints($context));
+    }
+
+    /**
+     * The privacy registry names the AI subsystem as the receiver of the work of the student.
+     *
+     * @covers \local_labtutor\privacy\provider
+     */
+    public function test_privacy_metadata(): void {
+        $collection = \local_labtutor\privacy\provider::get_metadata(
+            new \core_privacy\local\metadata\collection('local_labtutor')
+        );
+        $items = $collection->get_collection();
+        $this->assertCount(1, $items);
+        $this->assertSame('core_ai', $items[0]->get_name());
+        $this->assertTrue(get_string_manager()->string_exists($items[0]->get_summary(), 'local_labtutor'));
+        $this->assertTrue((new \core_privacy\manager())->component_is_compliant('local_labtutor'));
+    }
 }

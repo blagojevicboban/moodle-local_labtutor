@@ -85,13 +85,59 @@ class tutor {
     }
 
     /**
-     * Can the tutor use an AI provider of the site here (setting on, provider generates text and is allowed)?
+     * Has the user an open quiz attempt with a question that does not allow AI hints?
+     *
+     * The page the browser sends cannot be trusted: during a quiz a student could send the context of the course. So the
+     * attempts of the user are checked too, in the course of the page, or in all courses when the page is in none. The quiz
+     * of the page itself is left out, because allowed_in_quiz() decides about its questions.
+     *
+     * @param \context $context the page
+     * @return bool
+     */
+    public static function open_quiz_without_hints(\context $context): bool {
+        global $DB, $USER;
+        if (!$DB->get_manager()->table_exists('quiz_attempts')) {
+            return false;
+        }
+        $params = ['userid' => $USER->id];
+        $where = '';
+        $courseid = self::course_id($context);
+        if ($courseid && $courseid != SITEID) {
+            $where .= ' AND q.course = :courseid';
+            $params['courseid'] = $courseid;
+        }
+        if ($cm = self::quiz_cm($context)) {
+            $where .= ' AND q.id <> :quizid';
+            $params['quizid'] = $cm->instance;
+        }
+        // The questions that allow hints (qtype_algorithm, since the version that has the option).
+        if (isset($DB->get_columns('qtype_algorithm_options')['aihints'])) {
+            $where .= ' AND NOT EXISTS (SELECT 1
+                                          FROM {qtype_algorithm_options} o
+                                         WHERE o.questionid = qa.questionid AND o.aihints = 1)';
+        }
+        $sql = "SELECT 1
+                  FROM {quiz_attempts} a
+                  JOIN {quiz} q ON q.id = a.quiz
+                  JOIN {question_attempts} qa ON qa.questionusageid = a.uniqueid
+                  JOIN {question} qu ON qu.id = qa.questionid
+                 WHERE a.userid = :userid AND a.preview = 0 AND a.state IN ('inprogress', 'overdue')
+                       AND qu.qtype <> 'description' $where";
+        return $DB->record_exists_sql($sql, $params);
+    }
+
+    /**
+     * Can the tutor use an AI provider of the site here (setting on, provider generates text and is allowed, and the user
+     * is not in the middle of a quiz without hints)?
      *
      * @param \context $context the page
      * @return bool
      */
     public static function ai_available(\context $context): bool {
         if (!get_config('local_labtutor', 'useai') || !class_exists('\core_ai\manager')) {
+            return false;
+        }
+        if (self::open_quiz_without_hints($context)) {
             return false;
         }
         try {

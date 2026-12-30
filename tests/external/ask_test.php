@@ -141,4 +141,35 @@ final class ask_test extends \advanced_testcase {
             \core\di::reset_container();
         }
     }
+
+    /**
+     * During a quiz without AI hints a request with the context of the course is refused, and no request is counted.
+     */
+    public function test_ask_during_quiz(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+        $this->resetAfterTest();
+        [$context, $user] = $this->setup_student();
+        set_config('enabled', 1, 'local_labtutor');
+        set_config('useai', 1, 'local_labtutor');
+        set_config('limit', 1, 'local_labtutor');
+        $this->stub_ai_available();
+        \core_ai\manager::user_policy_accepted((int) $user->id, $context->id);
+        $gen = $this->getDataGenerator();
+        $quiz = $gen->create_module('quiz', ['course' => $context->instanceid, 'sumgrades' => 1, 'grade' => 10]);
+        $qgen = $gen->get_plugin_generator('core_question');
+        $question = $qgen->create_question('shortanswer', null, ['category' => $qgen->create_question_category()->id]);
+        quiz_add_quiz_question($question->id, $quiz);
+        quiz_prepare_and_start_new_attempt(\mod_quiz\quiz_settings::create($quiz->id, $user->id), 1, null);
+
+        try {
+            ask::execute($context->id, 'algorithm', 1, '', '', 'READ a', '');
+            $this->fail('Expected moodle_exception for aioff');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('aioff', $e->errorcode);
+            $this->assertTrue(\local_labtutor\local\tutor::take_request((int) $user->id));
+        } finally {
+            \core\di::reset_container();
+        }
+    }
 }

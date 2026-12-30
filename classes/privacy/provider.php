@@ -16,6 +16,8 @@
 
 namespace local_labtutor\privacy;
 
+use core_privacy\local\metadata\collection;
+
 /**
  * Privacy provider: the tutor keeps nothing itself. When an AI provider answers, the work of the student is sent to it and
  * the request is logged by the AI subsystem of Moodle (core_ai), which has its own privacy provider.
@@ -24,13 +26,17 @@ namespace local_labtutor\privacy;
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\data_provider {
     /**
-     * Why there is no data.
+     * Declare that the work of the student goes to the AI subsystem of Moodle.
      *
-     * @return string
+     * @param collection $collection
+     * @return collection
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_subsystem_link('core_ai', [], 'privacy:metadata:core_ai');
+        return $collection;
     }
 }

@@ -10,12 +10,10 @@
   <p><strong>Free and optional:</strong> the plugin has no subscription or external service of its own. When AI hints are enabled, it uses the AI provider configured by your site administrator in Moodle (Site administration, General, AI), who chooses the provider and controls its cost. Without an AI provider, the tutor still works using built-in rule-based hints.</p>
 
   <hr>
-  <p><strong>What's New in v0.4.2</strong></p>
+  <p><strong>What's New in v0.4.3</strong></p>
   <ul>
-    <li><strong>Better Serbian hints:</strong> the AI gets the Serbian words for the terms of programming, so small models do not invent their own.</li>
-    <li><strong>Run first, then ask:</strong> in a CodeLab example that was not run yet, the AI tutor first asks the student to run the program, because the compiler messages and the output make its hint more accurate. Asking again gives the hint anyway.</li>
-    <li><strong>Listen in Serbian on more devices:</strong> when the browser has no Serbian voice, a Croatian or Bosnian one reads the answer; Cyrillic text is given to it in the Latin script.</li>
-    <li><strong>Operators in words:</strong> <code>&lt;=</code>, <code>&gt;=</code>, <code>==</code> and <code>!=</code> are read in words, in the language of the site. The text on the screen does not change.</li>
+    <li><strong>Quizzes are protected on the server:</strong> while a student has an open quiz attempt with a question that does not allow AI hints, the AI does not answer anywhere in that course. The tutor then gives only its rule-based hints.</li>
+    <li><strong>Privacy:</strong> the plugin declares in the Moodle privacy registry that the exercise and the work of the student go to the AI subsystem of the site.</li>
   </ul>
 
   <hr>
@@ -40,7 +38,7 @@
 
   <hr>
   <p><strong>Privacy</strong></p>
-  <p>The plugin stores no personal data of its own and implements the Moodle Privacy API null provider. When AI hints are enabled and a student asks for a hint, the exercise text, the student's current work and the lab's error or test messages are sent to the site's configured Moodle AI provider, and the request is recorded by Moodle's core AI subsystem. In quizzes, nothing is loaded or sent unless the teacher explicitly enables AI hints on that question.</p>
+  <p>The plugin stores no personal data of its own and declares its link to the Moodle AI subsystem in the Privacy API. When AI hints are enabled and a student asks for a hint, the exercise text, the student's current work and the lab's error or test messages are sent to the site's configured Moodle AI provider, and the request is recorded by Moodle's core AI subsystem. In quizzes, nothing is loaded or sent unless the teacher explicitly enables AI hints on that question.</p>
 
   <hr>
   <p>Developed by <strong>Boban Blagojevi&#263;</strong>. Languages: English, Serbian (Latin and Cyrillic), German, French, Spanish, Italian, Portuguese, Polish, Croatian, Bosnian, Slovenian, Macedonian, Slovak and Czech.<br>
