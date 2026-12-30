@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 – 2026-12-30 (alpha)
+
+- Quizzes: an open quiz attempt without AI hints now pauses AI across all courses and shows a clear `openquiz` notice
+  explaining why rule-based hints are shown. Random questions with `aihints = 1` are now recognised via the student's
+  open attempt (`question_attempts`), and inside a quiz the server loads the exercise text directly from `{question}`.
+- Lab outcome & stale output: `mount()` accepts an optional `getOutcome()` (`'ok'`, `'error'`, `''`) instead of a regex
+  on the AI reply, driving the `celebrate` state and hiding the "Explain the error" chip when there is no error.
+  `filter_codelab` tracks the last run code so edited code prompts `runfirst` again instead of sending stale console
+  errors.
+- Speech & Markdown: one `voiceschanged` listener per tutor instance, null-check on the selected voice, prompt rule
+  forbidding Markdown, and client-side `plainText()` stripping residual Markdown before display and speech.
+- Quota & service hardening: hourly user and course limits are reserved under a Moodle lock and rolled back if the
+  course limit is hit or the AI provider fails/returns empty text; unknown `kind` is rejected; `lang` is sanitised to a
+  single line (max 40 chars); raw provider errors are logged via `debugging()` instead of returned to the browser.
+- Texts & docs: updated `enabled_desc` in `en`, `sr_lt`, `sr_cr`, added neutral `disclosure_other` /
+  `disclosure_rules_other` and `openquiz` in all 15 languages, and updated `README.md`, `description.html` and `TODO.md`.
+
 ## 0.4.3 – 2026-12-30 (alpha)
 
 - Privacy API: the plugin declares that the exercise and the work of the student go to the AI subsystem of Moodle

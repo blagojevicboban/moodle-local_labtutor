@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'L\'IA non ha potuto rispondere: {$a}';
+$string['aifailed'] = 'L\'IA non ha potuto rispondere in questo momento.';
 $string['aioff'] = 'L\'aiuto IA non è disponibile qui.';
 $string['aipolicy'] = 'Accetta prima la politica IA del sito.';
 $string['ask'] = 'Chiedi a {$a}';
@@ -40,7 +40,9 @@ $string['courselimit'] = 'Richieste per corso all\'ora';
 $string['courselimit_desc'] = 'Numero massimo di richieste IA di tutti gli utenti di un corso in un\'ora (0: nessun limite). Ogni suggerimento IA chiama il provider IA configurato sul sito e può comportare costi; imposta limiti per utente e per corso.';
 $string['courselimitreached'] = 'Questo corso ha raggiunto il limite di {$a} suggerimenti nell\'ultima ora. Riprova più tardi.';
 $string['disclosure'] = 'Un tutor IA ispirato a Nikola Tesla. Fornisce suggerimenti, non soluzioni, e può sbagliare.';
+$string['disclosure_other'] = 'Un tutor IA. Fornisce suggerimenti, non soluzioni, e può sbagliare.';
 $string['disclosure_rules'] = 'Un tutor ispirato a Nikola Tesla. Fornisce suggerimenti basati su regole, senza IA, e può sbagliare.';
+$string['disclosure_rules_other'] = 'Un tutor che fornisce suggerimenti basati su regole, senza IA, e può sbagliare.';
 $string['emptywork'] = 'Scrivi o costruisci prima qualcosa, poi chiedi un suggerimento.';
 $string['enabled'] = 'Abilita il tutor';
 $string['enabled_desc'] = 'Mostra il tutor nei laboratori. Nei quiz solo quando il docente abilita i suggerimenti per domanda. Disattivato per impostazione predefinita.';
@@ -58,6 +60,7 @@ $string['limitreached'] = 'Hai chiesto {$a} suggerimenti nell\'ultima ora, il ma
 $string['morehelp'] = 'Altro aiuto';
 $string['name'] = 'Nome del tutor';
 $string['name_desc'] = 'Il nome mostrato sul pulsante del tutor e nel fumetto.';
+$string['openquiz'] = 'I suggerimenti IA sono in pausa mentre hai un tentativo di quiz aperto senza suggerimenti IA. Termina il quiz per usare di nuovo l\'IA; nel frattempo ecco suggerimenti basati su regole.';
 $string['pluginname'] = 'Tutor di laboratorio';
 $string['privacy:metadata:core_ai'] = 'Il tutor di laboratorio non memorizza dati propri. Quando risponde l\'IA del sito, l\'esercizio e il lavoro dello studente vengono inviati al provider IA e la richiesta viene registrata dal sottosistema IA di Moodle.';
 $string['runfirst'] = 'Esegui prima il programma, poi chiedimi di nuovo. Quando vedo che cosa stampa o quale errore segnala, il mio suggerimento è più preciso.';

@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'Die KI konnte nicht antworten: {$a}';
+$string['aifailed'] = 'Die KI konnte gerade nicht antworten.';
 $string['aioff'] = 'Die KI-Hilfe ist hier nicht verfügbar.';
 $string['aipolicy'] = 'Akzeptieren Sie zuerst die KI-Richtlinie der Website.';
 $string['ask'] = '{$a} fragen';
@@ -40,7 +40,9 @@ $string['courselimit'] = 'Anfragen pro Kurs und Stunde';
 $string['courselimit_desc'] = 'Maximale KI-Anfragen aller Nutzenden in einem Kurs pro Stunde (0: kein Limit). Jeder KI-Hinweis ruft den konfigurierten KI-Anbieter der Website auf und kann Kosten verursachen; legen Sie Nutzer- und Kurslimits fest.';
 $string['courselimitreached'] = 'Dieser Kurs hat das Limit von {$a} Hinweisen in der letzten Stunde erreicht. Versuchen Sie es später erneut.';
 $string['disclosure'] = 'Ein KI-Tutor, inspiriert von Nikola Tesla. Er gibt Hinweise statt Lösungen und kann sich irren.';
+$string['disclosure_other'] = 'Ein KI-Tutor. Er gibt Hinweise statt Lösungen und kann sich irren.';
 $string['disclosure_rules'] = 'Ein Tutor, inspiriert von Nikola Tesla. Er gibt regelbasierte Hinweise ohne KI und kann sich irren.';
+$string['disclosure_rules_other'] = 'Ein Tutor, der regelbasierte Hinweise ohne KI gibt und sich irren kann.';
 $string['emptywork'] = 'Schreiben oder bauen Sie zuerst etwas, und fragen Sie dann nach einem Hinweis.';
 $string['enabled'] = 'Tutor aktivieren';
 $string['enabled_desc'] = 'Zeigt die Tutorfigur in den Laboren an. In Tests nur, wenn die Lehrkraft KI-Hinweise pro Frage aktiviert. Standardmäßig deaktiviert.';
@@ -58,6 +60,7 @@ $string['limitreached'] = 'Sie haben in der letzten Stunde {$a} Hinweise angefor
 $string['morehelp'] = 'Mehr Hilfe';
 $string['name'] = 'Name des Tutors';
 $string['name_desc'] = 'Der Name, der auf der Schaltfläche und in der Sprechblase angezeigt wird.';
+$string['openquiz'] = 'KI-Hinweise sind pausiert, solange ein Testversuch ohne KI-Hinweise offen ist. Beende den Test, um die KI wieder zu nutzen; inzwischen gibt es regelbasierte Hinweise.';
 $string['pluginname'] = 'Labortutor';
 $string['privacy:metadata:core_ai'] = 'Der Labortutor speichert selbst keine Daten. Wenn die KI der Website antwortet, werden Aufgabe und Arbeit an den KI-Anbieter gesendet und die Anfrage wird vom Moodle-KI-Subsystem protokolliert.';
 $string['runfirst'] = 'Führen Sie zuerst das Programm aus und fragen Sie mich dann noch einmal. Wenn ich sehe, was es ausgibt oder welchen Fehler es meldet, ist mein Hinweis genauer.';

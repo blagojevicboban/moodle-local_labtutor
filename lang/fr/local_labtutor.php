@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'L\'IA n\'a pas pu répondre : {$a}';
+$string['aifailed'] = 'L\'IA n\'a pas pu répondre pour le moment.';
 $string['aioff'] = 'L\'aide par IA n\'est pas disponible ici.';
 $string['aipolicy'] = 'Acceptez d\'abord la politique d\'IA du site.';
 $string['ask'] = 'Demander à {$a}';
@@ -40,7 +40,9 @@ $string['courselimit'] = 'Requêtes par cours et par heure';
 $string['courselimit_desc'] = 'Nombre maximal de requêtes IA pour tous les utilisateurs d\'un même cours en une heure (0 : sans limite). Chaque indice IA appelle le fournisseur d\'IA du site et peut engendrer des coûts ; définissez des limites par utilisateur et par cours.';
 $string['courselimitreached'] = 'Ce cours a atteint la limite de {$a} indices au cours de la dernière heure. Réessayez plus tard.';
 $string['disclosure'] = 'Un tuteur IA inspiré de Nikola Tesla. Il donne des indices, pas la solution, et peut se tromper.';
+$string['disclosure_other'] = 'Un tuteur IA. Il donne des indices, pas la solution, et peut se tromper.';
 $string['disclosure_rules'] = 'Un tuteur inspiré de Nikola Tesla. Il donne des indices basés sur des règles, sans IA, et peut se tromper.';
+$string['disclosure_rules_other'] = 'Un tuteur qui donne des indices basés sur des règles, sans IA, et peut se tromper.';
 $string['emptywork'] = 'Écrivez ou construisez d\'abord quelque chose, puis demandez un indice.';
 $string['enabled'] = 'Activer le tuteur';
 $string['enabled_desc'] = 'Affiche le personnage tuteur dans les laboratoires. Dans les tests, uniquement lorsque l\'enseignant l\'active par question. Désactivé par défaut.';
@@ -58,6 +60,7 @@ $string['limitreached'] = 'Vous avez demandé {$a} indices au cours de la derni�
 $string['morehelp'] = 'Plus d\'aide';
 $string['name'] = 'Nom du tuteur';
 $string['name_desc'] = 'Le nom affiché sur le bouton du tuteur et dans la bulle.';
+$string['openquiz'] = 'Les indices IA sont en pause tant qu\'une tentative de test sans indices IA est ouverte. Terminez le test pour réutiliser l\'IA ; en attendant, voici des indices basés sur des règles.';
 $string['pluginname'] = 'Tuteur de laboratoire';
 $string['privacy:metadata:core_ai'] = 'Le tuteur de laboratoire ne stocke aucune donnée lui-même. Lorsque l\'IA du site répond, l\'exercice et le travail de l\'étudiant sont envoyés au fournisseur d\'IA et la requête est enregistrée par le sous-système IA de Moodle.';
 $string['runfirst'] = 'Exécutez d\'abord le programme, puis redemandez-moi. Quand je vois ce qu\'il affiche ou quelle erreur il signale, mon indice est plus précis.';

@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'Veštačka inteligencija nije mogla da odgovori: {$a}';
+$string['aifailed'] = 'Veštačka inteligencija trenutno nije mogla da odgovori.';
 $string['aioff'] = 'Pomoć veštačke inteligencije nije dostupna ovde.';
 $string['aipolicy'] = 'Prvo prihvatite politiku veštačke inteligencije sajta.';
 $string['ask'] = 'Pitaj: {$a}';
@@ -40,10 +40,12 @@ $string['courselimit'] = 'Zahteva po kursu na sat';
 $string['courselimit_desc'] = 'Najviše AI zahteva svih korisnika u jednom kursu u jednom satu (0: bez ograničenja). Svaki AI nagoveštaj poziva AI provajdera sajta i može stvarati trošak; podesite limite po korisniku i po kursu radi kontrole troškova.';
 $string['courselimitreached'] = 'Ovaj kurs je dostigao ograničenje od {$a} nagoveštaja u poslednjem satu. Pokušajte kasnije.';
 $string['disclosure'] = 'AI tutor po uzoru na Nikolu Teslu. Daje nagoveštaje, ne rešenja, i može da pogreši.';
+$string['disclosure_other'] = 'AI tutor. Daje nagoveštaje, ne rešenja, i može da pogreši.';
 $string['disclosure_rules'] = 'Tutor po uzoru na Nikolu Teslu. Daje nagoveštaje po pravilima, ne preko veštačke inteligencije, i može da pogreši.';
+$string['disclosure_rules_other'] = 'Tutor koji daje nagoveštaje po pravilima, ne preko veštačke inteligencije, i može da pogreši.';
 $string['emptywork'] = 'Prvo napišite ili napravite nešto, pa onda zatražite nagoveštaj.';
 $string['enabled'] = 'Uključi tutora';
-$string['enabled_desc'] = 'Prikazuje lik tutora u laboratorijama (primeri CodeLab). Nikada u kvizovima. Podrazumevano isključeno.';
+$string['enabled_desc'] = 'Prikazuje lik tutora u laboratorijama. U kvizovima samo kad nastavnik uključi opciju po pitanju. Podrazumevano isključeno.';
 $string['expand'] = 'Proširi dugme';
 $string['fallback1'] = 'Pročitajte zadatak još jednom. Šta program treba da radi, a šta radi sada? Recite to u jednoj rečenici.';
 $string['fallback2'] = 'Pokrenite program sa vrlo malim primerom i uporedite rezultat sa očekivanim. Prvo mesto na kome se razlikuju je mesto koje treba pogledati.';
@@ -59,6 +61,7 @@ $string['listen'] = 'Slušaj';
 $string['morehelp'] = 'Više pomoći';
 $string['name'] = 'Ime tutora';
 $string['name_desc'] = 'Ime koje se vidi na dugmetu tutora i u oblačiću.';
+$string['openquiz'] = 'AI nagoveštaji su pauzirani dok imaš otvoren pokušaj kviza bez AI nagoveštaja. Završi kviz da bi ponovo koristio AI; u međuvremenu evo nagoveštaja po pravilima.';
 $string['pluginname'] = 'Tutor laboratorije';
 $string['privacy:metadata:core_ai'] = 'Tutor laboratorije sam ne čuva podatke. Kada odgovara veštačka inteligencija sajta, zadatak i rad učenika šalju se provajderu, a zahtev beleži AI podsistem Moodle-a.';
 $string['runfirst'] = 'Prvo pokrenite program, pa me ponovo pitajte. Kada vidim šta ispisuje ili koju grešku prijavljuje, nagoveštaj je tačniji.';

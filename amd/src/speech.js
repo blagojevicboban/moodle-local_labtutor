@@ -85,6 +85,20 @@ export const toLatin = (text) => text.replace(/[\u0400-\u04FF]/g, (letter) => {
 });
 
 /**
+ * Remove common Markdown markers (fenced/inline code, bold, headings) while leaving normal code operators like * alone.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export const plainText = (text) => text
+    .replace(/```[^\n]*\n?([\s\S]*?)```/g, '$1')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/__([^_\n]+)__/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .trim();
+
+/**
  * The text as the voice should read it: comparison operators in words, and Serbian Cyrillic in the Latin script when a
  * voice of another language reads it.
  *
@@ -96,7 +110,7 @@ export const toLatin = (text) => text.replace(/[\u0400-\u04FF]/g, (letter) => {
  */
 export const speakable = (text, words, moodlelang, voicelang) => {
     // A whole run of operator characters is matched, so => or >>= is never read as a comparison.
-    const said = text.replace(/ *([<>=!≤≥≠]+) */g, (all, operator) => (Object.hasOwn(OPERATORS, operator)
+    const said = plainText(text).replace(/ *([<>=!≤≥≠]+) */g, (all, operator) => (Object.hasOwn(OPERATORS, operator)
         ? ` ${words[OPERATORS[operator]]} ` : all));
     return baseOf(moodlelang) === 'sr' && baseOf(voicelang) !== 'sr' ? toLatin(said) : said;
 };

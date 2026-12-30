@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'A IA não conseguiu responder: {$a}';
+$string['aifailed'] = 'A IA não conseguiu responder neste momento.';
 $string['aioff'] = 'A ajuda por IA não está disponível aqui.';
 $string['aipolicy'] = 'Aceite primeiro a política de IA do site.';
 $string['ask'] = 'Perguntar a {$a}';
@@ -40,7 +40,9 @@ $string['courselimit'] = 'Pedidos por disciplina por hora';
 $string['courselimit_desc'] = 'Máximo de pedidos de IA de todos os utilizadores numa disciplina por hora (0: sem limite). Cada pista de IA chama o fornecedor de IA do site e pode gerar custos; defina limites por utilizador e por disciplina.';
 $string['courselimitreached'] = 'Esta disciplina atingiu o limite de {$a} pistas na última hora. Tente novamente mais tarde.';
 $string['disclosure'] = 'Um tutor de IA inspirado em Nikola Tesla. Dá pistas, não soluções, e pode enganar-se.';
+$string['disclosure_other'] = 'Um tutor de IA. Dá pistas, não soluções, e pode enganar-se.';
 $string['disclosure_rules'] = 'Um tutor inspirado em Nikola Tesla. Dá pistas baseadas em regras, sem IA, e pode enganar-se.';
+$string['disclosure_rules_other'] = 'Um tutor que dá pistas baseadas em regras, sem IA, e pode enganar-se.';
 $string['emptywork'] = 'Escreva ou construa algo primeiro e depois peça uma pista.';
 $string['enabled'] = 'Ativar o tutor';
 $string['enabled_desc'] = 'Mostra o tutor nos laboratórios. Nos testes apenas quando o professor ativa pistas por pergunta. Desativado por predefinição.';
@@ -58,6 +60,7 @@ $string['limitreached'] = 'Pediu {$a} pistas na última hora, o máximo permitid
 $string['morehelp'] = 'Mais ajuda';
 $string['name'] = 'Nome do tutor';
 $string['name_desc'] = 'O nome mostrado no botão do tutor e no balão de fala.';
+$string['openquiz'] = 'As pistas de IA estão em pausa enquanto tiver uma tentativa de teste aberta sem pistas de IA. Termine o teste para voltar a usar a IA; entretanto, aqui estão pistas baseadas em regras.';
 $string['pluginname'] = 'Tutor de laboratório';
 $string['privacy:metadata:core_ai'] = 'O tutor de laboratório não guarda dados próprios. Quando a IA do site responde, o exercício e o trabalho do aluno são enviados ao fornecedor de IA e o pedido é registado pelo subsistema de IA do Moodle.';
 $string['runfirst'] = 'Execute primeiro o programa e depois pergunte-me de novo. Quando vejo o que ele mostra ou que erro indica, a minha pista é mais precisa.';

@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'AI nie mogło odpowiedzieć: {$a}';
+$string['aifailed'] = 'AI nie mogło teraz odpowiedzieć.';
 $string['aioff'] = 'Pomoc AI nie jest tutaj dostępna.';
 $string['aipolicy'] = 'Najpierw zaakceptuj politykę AI tej witryny.';
 $string['ask'] = 'Zapytaj: {$a}';
@@ -40,7 +40,9 @@ $string['courselimit'] = 'Zapytań na kurs na godzinę';
 $string['courselimit_desc'] = 'Maksymalna liczba zapytań AI wszystkich użytkowników w jednym kursie na godzinę (0: bez limitu). Każda podpowiedź AI wywołuje dostawcę AI witryny i może generować koszty; ustaw limity na użytkownika i na kurs.';
 $string['courselimitreached'] = 'Ten kurs osiągnął limit {$a} podpowiedzi w ostatniej godzinie. Spróbuj ponownie później.';
 $string['disclosure'] = 'Tutor AI inspirowany Nikolą Teslą. Daje podpowiedzi, nie gotowe rozwiązania, i może się mylić.';
+$string['disclosure_other'] = 'Tutor AI. Daje podpowiedzi, nie gotowe rozwiązania, i może się mylić.';
 $string['disclosure_rules'] = 'Tutor inspirowany Nikolą Teslą. Daje podpowiedzi oparte na regułach, bez AI, i może się mylić.';
+$string['disclosure_rules_other'] = 'Tutor, który daje podpowiedzi oparte na regułach, bez AI, i może się mylić.';
 $string['emptywork'] = 'Najpierw napisz lub zbuduj coś, a potem poproś o podpowiedź.';
 $string['enabled'] = 'Włącz tutora';
 $string['enabled_desc'] = 'Wyświetla postać tutora w laboratoriach. W quizach tylko wtedy, gdy nauczyciel włączy opcję w pytaniu. Domyślnie wyłączone.';
@@ -58,6 +60,7 @@ $string['limitreached'] = 'Poproszono o {$a} podpowiedzi w ostatniej godzinie, c
 $string['morehelp'] = 'Więcej pomocy';
 $string['name'] = 'Imię tutora';
 $string['name_desc'] = 'Imię wyświetlane na przycisku tutora i w dymku.';
+$string['openquiz'] = 'Podpowiedzi AI są wstrzymane, dopóki masz otwarte podejście do quizu bez podpowiedzi AI. Zakończ quiz, aby ponownie korzystać z AI; w międzyczasie oto podpowiedzi oparte na regułach.';
 $string['pluginname'] = 'Tutor laboratorium';
 $string['privacy:metadata:core_ai'] = 'Tutor laboratorium sam nie przechowuje żadnych danych. Gdy odpowiada AI witryny, treść zadania i praca ucznia są wysyłane do dostawcy AI, a zapytanie rejestruje podsystem AI Moodle.';
 $string['runfirst'] = 'Najpierw uruchom program, a potem zapytaj mnie ponownie. Gdy widzę, co wypisuje lub jaki błąd zgłasza, podpowiedź jest dokładniejsza.';

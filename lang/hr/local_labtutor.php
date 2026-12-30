@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'Umjetna inteligencija nije mogla odgovoriti: {$a}';
+$string['aifailed'] = 'Umjetna inteligencija trenutno nije mogla odgovoriti.';
 $string['aioff'] = 'AI pomoć ovdje nije dostupna.';
 $string['aipolicy'] = 'Prvo prihvatite politiku umjetne inteligencije web-mjesta.';
 $string['ask'] = 'Pitaj: {$a}';
@@ -40,7 +40,9 @@ $string['courselimit'] = 'Zahtjeva po kolegiju na sat';
 $string['courselimit_desc'] = 'Najviše AI zahtjeva svih korisnika u jednom kolegiju u jednom satu (0: bez ograničenja). Svaki AI nagovještaj poziva AI pružatelja web-mjesta i može stvarati trošak; postavite ograničenja po korisniku i po kolegiju.';
 $string['courselimitreached'] = 'Ovaj kolegij dosegnuo je ograničenje od {$a} nagovještaja u posljednjem satu. Pokušajte kasnije.';
 $string['disclosure'] = 'AI tutor po uzoru na Nikolu Teslu. Daje nagovještaje, ne rješenja, i može pogriješiti.';
+$string['disclosure_other'] = 'AI tutor. Daje nagovještaje, ne rješenja, i može pogriješiti.';
 $string['disclosure_rules'] = 'Tutor po uzoru na Nikolu Teslu. Daje nagovještaje po pravilima, bez umjetne inteligencije, i može pogriješiti.';
+$string['disclosure_rules_other'] = 'Tutor koji daje nagovještaje po pravilima, bez umjetne inteligencije, i može pogriješiti.';
 $string['emptywork'] = 'Prvo napišite ili izradite nešto, pa onda zatražite nagovještaj.';
 $string['enabled'] = 'Omogući tutora';
 $string['enabled_desc'] = 'Prikazuje lik tutora u laboratorijima. U testovima samo kad nastavnik uključi opciju po pitanju. Zadano isključeno.';
@@ -58,6 +60,7 @@ $string['limitreached'] = 'Zatražili ste {$a} nagovještaja u posljednjem satu,
 $string['morehelp'] = 'Više pomoći';
 $string['name'] = 'Ime tutora';
 $string['name_desc'] = 'Ime koje se prikazuje na gumbu tutora i u oblačiću.';
+$string['openquiz'] = 'AI nagovještaji su pauzirani dok imaš otvoren pokušaj testa bez AI nagovještaja. Završi test kako bi ponovno koristio AI; u međuvremenu evo nagovještaja po pravilima.';
 $string['pluginname'] = 'Tutor laboratorija';
 $string['privacy:metadata:core_ai'] = 'Tutor laboratorija sam ne pohranjuje podatke. Kada odgovara umjetna inteligencija web-mjesta, zadatak i rad učenika šalju se pružatelju, a zahtjev bilježi AI podsustav Moodlea.';
 $string['runfirst'] = 'Prvo pokrenite program, pa me ponovno pitajte. Kad vidim što ispisuje ili koju pogrešku prijavljuje, nagovještaj je točniji.';

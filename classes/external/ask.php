@@ -84,7 +84,16 @@ class ask extends external_api {
         $context = \context::instance_by_id($params['contextid']);
         self::validate_context($context);
         require_capability('local/labtutor:ask', $context);
-        if (!tutor::available($context, $params['questionid']) || !tutor::ai_available($context)) {
+        if (!array_key_exists($params['kind'], tutor::KINDS)) {
+            throw new \invalid_parameter_exception('Unknown lab kind: ' . $params['kind']);
+        }
+        if (!tutor::available($context, $params['questionid'])) {
+            throw new \moodle_exception('aioff', 'local_labtutor');
+        }
+        if (tutor::open_quiz_without_hints($context)) {
+            throw new \moodle_exception('openquiz', 'local_labtutor');
+        }
+        if (!tutor::ai_available($context)) {
             throw new \moodle_exception('aioff', 'local_labtutor');
         }
         if (!\core_ai\manager::get_user_policy_status((int) $USER->id)) {
@@ -93,18 +102,8 @@ class ask extends external_api {
         if (trim($params['work']) === '') {
             throw new \moodle_exception('emptywork', 'local_labtutor');
         }
-        if (!tutor::take_request((int) $USER->id)) {
-            throw new \moodle_exception('limitreached', 'local_labtutor', '', (int) get_config('local_labtutor', 'limit'));
-        }
-        $courseid = tutor::course_id($context);
-        if (!tutor::take_course_request($courseid)) {
-            throw new \moodle_exception(
-                'courselimitreached',
-                'local_labtutor',
-                '',
-                (int) get_config('local_labtutor', 'courselimit')
-            );
-        }
+        $reservation = tutor::reserve_requests((int) $USER->id, tutor::course_id($context));
+        $task = tutor::in_quiz($context) ? tutor::question_task($params['questionid']) : $params['task'];
         // The international name of the language of the user (Serbian has two scripts).
         $language = get_string('thislanguageint', 'langconfig');
         $scripts = ['sr_lt' => ' (Latin script)', 'sr_cr' => ' (Cyrillic script)'];
@@ -116,7 +115,7 @@ class ask extends external_api {
                 $params['kind'],
                 $params['level'],
                 $params['lang'],
-                $params['task'],
+                $task,
                 $params['work'],
                 $params['problem'],
                 $language,
@@ -127,12 +126,22 @@ class ask extends external_api {
         try {
             $response = \core\di::get(\core_ai\manager::class)->process_action($action);
         } catch (\Throwable $e) {
-            throw new \moodle_exception('aifailed', 'local_labtutor', '', $e->getMessage());
+            tutor::release_requests($reservation);
+            debugging('local_labtutor AI error: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            throw new \moodle_exception('aifailed', 'local_labtutor');
         }
         if (!$response->get_success()) {
-            throw new \moodle_exception('aifailed', 'local_labtutor', '', $response->get_errormessage());
+            tutor::release_requests($reservation);
+            debugging('local_labtutor AI error: ' . $response->get_errormessage(), DEBUG_DEVELOPER);
+            throw new \moodle_exception('aifailed', 'local_labtutor');
         }
-        return ['text' => trim((string) ($response->get_response_data()['generatedcontent'] ?? ''))];
+        $text = trim((string) ($response->get_response_data()['generatedcontent'] ?? ''));
+        if ($text === '') {
+            tutor::release_requests($reservation);
+            debugging('local_labtutor AI error: empty generatedcontent', DEBUG_DEVELOPER);
+            throw new \moodle_exception('aifailed', 'local_labtutor');
+        }
+        return ['text' => $text];
     }
 
     /**

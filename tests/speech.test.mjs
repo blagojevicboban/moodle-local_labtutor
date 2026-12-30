@@ -25,7 +25,7 @@ import {test} from 'node:test';
 
 // The AMD source is an ES module in a .js file without a package.json, so it is loaded as a data URL.
 const source = readFileSync(new URL('../amd/src/speech.js', import.meta.url));
-const {pickVoice, speakable, toLatin} = await import(`data:text/javascript;base64,${source.toString('base64')}`);
+const {pickVoice, plainText, speakable, toLatin} = await import(`data:text/javascript;base64,${source.toString('base64')}`);
 
 const words = {'say_eq': 'jednako', 'say_ge': 'veće ili jednako', 'say_le': 'manje ili jednako', 'say_ne': 'nije jednako'};
 const voice = (name, lang) => ({name, lang});
@@ -67,4 +67,11 @@ test('Cyrillic is changed only for a voice of another language', () => {
     assert.equal(speakable('Његов џеп', words, 'sr_cr', 'sr-RS'), 'Његов џеп');
     assert.equal(speakable('Петља', words, 'mk', 'bg-BG'), 'Петља');
     assert.equal(toLatin('Љубав, Ђурђевак, чвор, ЋУП n1'), 'Ljubav, Đurđevak, čvor, ĆUP n1');
+});
+
+test('plainText strips Markdown while keeping code operators intact', () => {
+    assert.equal(plainText('Proveri **uslov** u `for` petlji.'), 'Proveri uslov u for petlji.');
+    assert.equal(plainText('### Savet\nKoristi __indeks__ `i <= n`.'), 'Savet\nKoristi indeks i <= n.');
+    assert.equal(plainText('```cpp\nint x = a * b;\n```'), 'int x = a * b;');
+    assert.equal(plainText('Proizvod a * b i pokazivač int *p ostaju isti.'), 'Proizvod a * b i pokazivač int *p ostaju isti.');
 });

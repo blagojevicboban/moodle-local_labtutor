@@ -164,10 +164,185 @@ final class ask_test extends \advanced_testcase {
 
         try {
             ask::execute($context->id, 'algorithm', 1, '', '', 'READ a', '');
-            $this->fail('Expected moodle_exception for aioff');
+            $this->fail('Expected moodle_exception for openquiz');
         } catch (\moodle_exception $e) {
-            $this->assertSame('aioff', $e->errorcode);
+            $this->assertSame('openquiz', $e->errorcode);
             $this->assertTrue(\local_labtutor\local\tutor::take_request((int) $user->id));
+        } finally {
+            \core\di::reset_container();
+        }
+    }
+
+    /**
+     * An unknown lab kind is rejected.
+     */
+    public function test_ask_invalid_kind(): void {
+        $this->resetAfterTest();
+        [$context, $user] = $this->setup_student();
+        set_config('enabled', 1, 'local_labtutor');
+        set_config('useai', 1, 'local_labtutor');
+        $this->stub_ai_available();
+        \core_ai\manager::user_policy_accepted((int) $user->id, $context->id);
+
+        try {
+            ask::execute($context->id, 'unknownlab', 1, '', '', 'READ a', '');
+            $this->fail('Expected invalid_parameter_exception for unknown kind');
+        } catch (\invalid_parameter_exception $e) {
+            $this->assertStringContainsString('unknownlab', $e->getMessage());
+        } finally {
+            \core\di::reset_container();
+        }
+    }
+
+    /**
+     * Reaching the course limit does not consume the user's own hourly quota.
+     */
+    public function test_ask_courselimit_preserves_user_quota(): void {
+        $this->resetAfterTest();
+        [$context, $user] = $this->setup_student();
+        set_config('enabled', 1, 'local_labtutor');
+        set_config('useai', 1, 'local_labtutor');
+        set_config('limit', 1, 'local_labtutor');
+        set_config('courselimit', 1, 'local_labtutor');
+        $this->stub_ai_available();
+        \core_ai\manager::user_policy_accepted((int) $user->id, $context->id);
+        \local_labtutor\local\tutor::take_course_request(\local_labtutor\local\tutor::course_id($context));
+
+        try {
+            ask::execute($context->id, 'algorithm', 1, '', '', 'READ a', '');
+            $this->fail('Expected courselimitreached');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('courselimitreached', $e->errorcode);
+            $this->assertTrue(\local_labtutor\local\tutor::take_request((int) $user->id));
+        } finally {
+            \core\di::reset_container();
+        }
+    }
+
+    /**
+     * An empty AI answer throws aifailed and rolls back both user and course quotas.
+     */
+    public function test_ask_empty_ai_response_rolls_back_quota(): void {
+        $ref = new \ReflectionMethod(\core_ai\manager::class, 'is_action_available');
+        if ($ref->isStatic()) {
+            $this->markTestSkipped('DI core_ai manager stub requires Moodle 5.0+.');
+        }
+        $this->resetAfterTest();
+        [$context, $user] = $this->setup_student();
+        set_config('enabled', 1, 'local_labtutor');
+        set_config('useai', 1, 'local_labtutor');
+        set_config('limit', 1, 'local_labtutor');
+        set_config('courselimit', 1, 'local_labtutor');
+        \core_ai\manager::user_policy_accepted((int) $user->id, $context->id);
+
+        $response = new \core_ai\aiactions\responses\response_generate_text(true);
+        $response->set_response_data(['generatedcontent' => '   ']);
+        $manager = $this->createMock(\core_ai\manager::class);
+        $manager->method('is_action_available')->willReturn(true);
+        if (method_exists(\core_ai\manager::class, 'is_action_enabled_in_context')) {
+            $manager->method('is_action_enabled_in_context')->willReturn(true);
+        }
+        $manager->method('process_action')->willReturn($response);
+        \core\di::set(\core_ai\manager::class, $manager);
+
+        try {
+            ask::execute($context->id, 'algorithm', 1, '', '', 'READ a', '');
+            $this->fail('Expected aifailed for empty AI response');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('aifailed', $e->errorcode);
+            $this->assertDebuggingCalledCount(1);
+            $this->assertTrue(\local_labtutor\local\tutor::take_request((int) $user->id));
+            $this->assertTrue(\local_labtutor\local\tutor::take_course_request(
+                \local_labtutor\local\tutor::course_id($context)
+            ));
+        } finally {
+            \core\di::reset_container();
+        }
+    }
+
+    /**
+     * A provider failure hides raw error details from the exception, logs via debugging(), and rolls back quota.
+     */
+    public function test_ask_ai_error_hides_details_and_rolls_back_quota(): void {
+        $ref = new \ReflectionMethod(\core_ai\manager::class, 'is_action_available');
+        if ($ref->isStatic()) {
+            $this->markTestSkipped('DI core_ai manager stub requires Moodle 5.0+.');
+        }
+        $this->resetAfterTest();
+        [$context, $user] = $this->setup_student();
+        set_config('enabled', 1, 'local_labtutor');
+        set_config('useai', 1, 'local_labtutor');
+        set_config('limit', 1, 'local_labtutor');
+        set_config('courselimit', 1, 'local_labtutor');
+        \core_ai\manager::user_policy_accepted((int) $user->id, $context->id);
+
+        $manager = $this->createMock(\core_ai\manager::class);
+        $manager->method('is_action_available')->willReturn(true);
+        if (method_exists(\core_ai\manager::class, 'is_action_enabled_in_context')) {
+            $manager->method('is_action_enabled_in_context')->willReturn(true);
+        }
+        $manager->method('process_action')->willThrowException(new \RuntimeException('SECRET_UPSTREAM_500'));
+        \core\di::set(\core_ai\manager::class, $manager);
+
+        try {
+            ask::execute($context->id, 'algorithm', 1, '', '', 'READ a', '');
+            $this->fail('Expected aifailed');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('aifailed', $e->errorcode);
+            $this->assertStringNotContainsString('SECRET_UPSTREAM_500', $e->getMessage());
+            $this->assertDebuggingCalledCount(1);
+            $this->assertTrue(\local_labtutor\local\tutor::take_request((int) $user->id));
+        } finally {
+            \core\di::reset_container();
+        }
+    }
+
+    /**
+     * Inside a quiz, the server uses the question's own text as the exercise, ignoring any task sent by the browser.
+     */
+    public function test_ask_quiz_uses_server_question_text(): void {
+        global $CFG, $DB;
+        $ref = new \ReflectionMethod(\core_ai\manager::class, 'is_action_available');
+        if ($ref->isStatic() || !$DB->get_manager()->table_exists('qtype_algorithm_options')) {
+            $this->markTestSkipped('Requires Moodle 5.0+ DI core_ai manager and qtype_algorithm.');
+        }
+        require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+        $this->resetAfterTest();
+        [$coursectx, $user] = $this->setup_student();
+        set_config('enabled', 1, 'local_labtutor');
+        set_config('useai', 1, 'local_labtutor');
+        $gen = $this->getDataGenerator();
+        $quiz = $gen->create_module('quiz', ['course' => $coursectx->instanceid, 'sumgrades' => 1, 'grade' => 10]);
+        $quizctx = \context_module::instance($quiz->cmid);
+        $qgen = $gen->get_plugin_generator('core_question');
+        $question = $qgen->create_question('shortanswer', null, [
+            'category' => $qgen->create_question_category()->id,
+            'questiontext' => ['text' => 'SERVER_REAL_TASK', 'format' => FORMAT_HTML],
+        ]);
+        quiz_add_quiz_question($question->id, $quiz);
+        $DB->insert_record('qtype_algorithm_options', (object) ['questionid' => $question->id, 'aihints' => 1]);
+        quiz_prepare_and_start_new_attempt(\mod_quiz\quiz_settings::create($quiz->id, $user->id), 1, null);
+        \core_ai\manager::user_policy_accepted((int) $user->id, $quizctx->id);
+
+        $captured = '';
+        $response = new \core_ai\aiactions\responses\response_generate_text(true);
+        $response->set_response_data(['generatedcontent' => 'Check your loop condition.']);
+        $manager = $this->createMock(\core_ai\manager::class);
+        $manager->method('is_action_available')->willReturn(true);
+        if (method_exists(\core_ai\manager::class, 'is_action_enabled_in_context')) {
+            $manager->method('is_action_enabled_in_context')->willReturn(true);
+        }
+        $manager->method('process_action')->willReturnCallback(function ($action) use (&$captured, $response) {
+            $captured = $action->get_configuration('prompttext');
+            return $response;
+        });
+        \core\di::set(\core_ai\manager::class, $manager);
+
+        try {
+            $result = ask::execute($quizctx->id, 'algorithm', 1, '', 'FORGED_BROWSER_TASK', 'READ a', '', (int) $question->id);
+            $this->assertSame('Check your loop condition.', $result['text']);
+            $this->assertStringContainsString('SERVER_REAL_TASK', $captured);
+            $this->assertStringNotContainsString('FORGED_BROWSER_TASK', $captured);
         } finally {
             \core\di::reset_container();
         }

@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'Umělá inteligence nemohla odpovědět: {$a}';
+$string['aifailed'] = 'Umělá inteligence teď nemohla odpovědět.';
 $string['aioff'] = 'Pomoc umělé inteligence zde není dostupná.';
 $string['aipolicy'] = 'Nejprve přijměte zásady používání AI tohoto webu.';
 $string['ask'] = 'Zeptat se: {$a}';
@@ -40,7 +40,9 @@ $string['courselimit'] = 'Požadavků na kurz za hodinu';
 $string['courselimit_desc'] = 'Maximální počet AI požadavků všech uživatelů v jednom kurzu za hodinu (0: bez omezení). Každá AI nápověda volá nakonfigurovaného AI poskytovatele webu a může způsobovat náklady; nastavte limity pro uživatele i kurz.';
 $string['courselimitreached'] = 'Tento kurz dosáhl limitu {$a} nápověd za poslední hodinu. Zkuste to později.';
 $string['disclosure'] = 'AI tutor inspirovaný Nikolou Teslou. Dává nápovědy, nikoli hotová řešení, a může se mýlit.';
+$string['disclosure_other'] = 'AI tutor. Dává nápovědy, nikoli hotová řešení, a může se mýlit.';
 $string['disclosure_rules'] = 'Tutor inspirovaný Nikolou Teslou. Dává nápovědy podle pravidel, nikoli pomocí AI, a může se mýlit.';
+$string['disclosure_rules_other'] = 'Tutor, který dává nápovědy podle pravidel, nikoli pomocí AI, a může se mýlit.';
 $string['emptywork'] = 'Nejprve něco napište nebo sestavte, pak požádejte o nápovědu.';
 $string['enabled'] = 'Povolit tutora';
 $string['enabled_desc'] = 'Zobrazuje postavu tutora v laboratořích. V testech pouze pokud učitel povolí nápovědu u konkrétní úlohy. Ve výchozím stavu vypnuto.';
@@ -58,6 +60,7 @@ $string['limitreached'] = 'Za poslední hodinu jste požádali o {$a} nápověd,
 $string['morehelp'] = 'Další pomoc';
 $string['name'] = 'Jméno tutora';
 $string['name_desc'] = 'Jméno zobrazené na tlačítku tutora a v bublině.';
+$string['openquiz'] = 'Nápovědy AI jsou pozastaveny, dokud máš rozpracovaný test bez nápověd AI. Dokonči test, aby AI zase fungovala; mezitím jsou tu nápovědy podle pravidel.';
 $string['pluginname'] = 'Laboratorní tutor';
 $string['privacy:metadata:core_ai'] = 'Laboratorní tutor sám neukládá žádná data. Při odpovědi pomocí AI webu se zadání a práce studenta odesílají poskytovateli AI a požadavek zaznamenává AI subsystém Moodlu.';
 $string['runfirst'] = 'Nejprve spusťte program a pak se mě zeptejte znovu. Když vidím, co vypisuje nebo jakou chybu hlásí, je nápověda přesnější.';

@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'Umetna inteligenca ni mogla odgovoriti: {$a}';
+$string['aifailed'] = 'Umetna inteligenca trenutno ni mogla odgovoriti.';
 $string['aioff'] = 'Pomoč umetne inteligence tukaj ni na voljo.';
 $string['aipolicy'] = 'Najprej sprejmite pravilnik o umetni inteligenci spletnega mesta.';
 $string['ask'] = 'Vprašaj: {$a}';
@@ -40,7 +40,9 @@ $string['courselimit'] = 'Zahtev na predmet na uro';
 $string['courselimit_desc'] = 'Največ zahtev UI vseh uporabnikov v enem predmetu v eni uri (0: brez omejitve). Vsak namig UI pokliče ponudnika UI spletnega mesta in lahko povzroči stroške; nastavite omejitvi za uporabnika in predmet.';
 $string['courselimitreached'] = 'Ta predmet je dosegel omejitev {$a} namigov v zadnji uri. Poskusite pozneje.';
 $string['disclosure'] = 'UI tutor po navdihu Nikole Tesle. Daje namige, ne končnih rešitev, in se lahko zmoti.';
+$string['disclosure_other'] = 'UI tutor. Daje namige, ne končnih rešitev, in se lahko zmoti.';
 $string['disclosure_rules'] = 'Tutor po navdihu Nikole Tesle. Daje namige po pravilih, brez UI, in se lahko zmoti.';
+$string['disclosure_rules_other'] = 'Tutor, ki daje namige po pravilih, brez UI, in se lahko zmoti.';
 $string['emptywork'] = 'Najprej nekaj napišite ali sestavite, nato prosite za namig.';
 $string['enabled'] = 'Omogoči tutorja';
 $string['enabled_desc'] = 'Prikaže lik tutorja v laboratorijih. V kvizih le, če učitelj omogoči namige pri posameznem vprašanju. Privzeto izklopljeno.';
@@ -58,6 +60,7 @@ $string['limitreached'] = 'V zadnji uri ste zaprosili za {$a} namigov, kar je na
 $string['morehelp'] = 'Več pomoči';
 $string['name'] = 'Ime tutorja';
 $string['name_desc'] = 'Ime, prikazano na gumbu tutorja in v oblačku.';
+$string['openquiz'] = 'Namigi UI so začasno ustavljeni, dokler imaš odprt poskus kviza brez namigov UI. Zaključi kviz za ponovno uporabo UI; medtem so tu namigi po pravilih.';
 $string['pluginname'] = 'Laboratorijski tutor';
 $string['privacy:metadata:core_ai'] = 'Laboratorijski tutor sam ne shranjuje podatkov. Ko odgovarja UI spletnega mesta, se naloga in delo učenca pošljeta ponudniku UI, zahtevo pa zabeleži podsistem UI v Moodlu.';
 $string['runfirst'] = 'Najprej zaženite program, nato me vprašajte znova. Ko vidim, kaj izpiše ali katero napako javi, je namig natančnejši.';

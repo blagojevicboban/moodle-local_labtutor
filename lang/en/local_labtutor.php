@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['aifailed'] = 'The AI could not answer: {$a}';
+$string['aifailed'] = 'The AI could not answer right now.';
 $string['aioff'] = 'The AI help is not available here.';
 $string['aipolicy'] = 'Accept the AI policy of the site first.';
 $string['ask'] = 'Ask {$a}';
@@ -40,10 +40,12 @@ $string['courselimit'] = 'Requests per course per hour';
 $string['courselimit_desc'] = 'Most AI requests across all users in a single course in an hour (0: no limit). Each AI hint calls your site\'s configured AI provider and may incur provider costs; set both user and course limits to control spending.';
 $string['courselimitreached'] = 'This course reached the limit of {$a} hints in the last hour. Try again later.';
 $string['disclosure'] = 'An AI tutor inspired by Nikola Tesla. It gives hints, not solutions, and it can be wrong.';
+$string['disclosure_other'] = 'An AI tutor. It gives hints, not solutions, and it can be wrong.';
 $string['disclosure_rules'] = 'A tutor inspired by Nikola Tesla. It gives hints from rules, not from an AI, and it can be wrong.';
+$string['disclosure_rules_other'] = 'A tutor that gives hints from rules, not from an AI, and it can be wrong.';
 $string['emptywork'] = 'Write or build something first, then ask for a hint.';
 $string['enabled'] = 'Enable the tutor';
-$string['enabled_desc'] = 'Shows the tutor character in the labs (CodeLab examples). Never in quizzes. Off by default.';
+$string['enabled_desc'] = 'Shows the tutor character in the labs. In quizzes only when the teacher enables hints per question. Off by default.';
 $string['expand'] = 'Expand button';
 $string['fallback1'] = 'Read the exercise again. What should the program do, and what does it do now? Say it in one sentence.';
 $string['fallback2'] = 'Run the program with a very small example and compare the result with what you expected. The first place where they differ is the place to look at.';
@@ -59,6 +61,7 @@ $string['listen'] = 'Listen';
 $string['morehelp'] = 'More help';
 $string['name'] = 'Name of the tutor';
 $string['name_desc'] = 'The name shown on the tutor\'s button and in the speech bubble.';
+$string['openquiz'] = 'AI hints are paused while you have an open quiz attempt without AI hints. Finish the quiz to use AI again; meanwhile, here are hints from rules.';
 $string['pluginname'] = 'Lab tutor';
 $string['privacy:metadata:core_ai'] = 'The lab tutor stores no data itself. When the AI of the site answers, the exercise and the work of the student are sent to the AI provider, and the request is recorded by the AI subsystem of Moodle.';
 $string['runfirst'] = 'Run the program first, then ask me again. When I see what it prints or which error it reports, my hint is more accurate.';

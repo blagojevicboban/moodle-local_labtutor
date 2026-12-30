@@ -30,15 +30,15 @@ import ModalEvents from 'core/modal_events';
 import PolicyModal from 'core_ai/policymodal';
 import Templates from 'core/templates';
 import {getString, getStrings} from 'core/str';
-import {pickVoice, SAY_KEYS, speakable} from 'local_labtutor/speech';
+import {pickVoice, plainText, SAY_KEYS, speakable} from 'local_labtutor/speech';
 
 const COMPONENT = 'local_labtutor';
 const MAX_LEVEL = 3;
 const MAX_HISTORY_TURNS = 4;
 const COMPACT_KEY = 'local_labtutor_compact';
 const KEYS = [
-    'asking', 'compact', 'disclosure', 'disclosure_rules', 'emptywork', 'expand',
-    'fallback1', 'fallback2', 'fallback3', 'runfirst', 'typing', 'listen', 'stoplisten', ...SAY_KEYS,
+    'asking', 'compact', 'disclosure', 'disclosure_other', 'disclosure_rules', 'disclosure_rules_other', 'emptywork',
+    'expand', 'fallback1', 'fallback2', 'fallback3', 'openquiz', 'runfirst', 'typing', 'listen', 'stoplisten', ...SAY_KEYS,
 ];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
@@ -169,14 +169,16 @@ const appendTyping = (thread, label) => {
  * @param {function(): string} options.getWork what the student has now
  * @param {function(): string} options.getProblem what the lab said last (compiler messages, results of checks)
  * @param {?function(): Promise<?HTMLElement>} [options.explain] an explanation the lab can give without AI, or null
+ * @param {?function(): string} [options.getOutcome] last run outcome from the lab ('ok', 'error', ''), or null
+ * @param {boolean} [options.openquiz] whether AI is paused because of an open quiz without AI hints
  * @param {number} [options.questionid] question id inside a quiz (0 outside a quiz)
  * @param {boolean} [options.speech] show the Listen button (the voice of the browser)
  * @param {string} [options.speechlang] Moodle language code of the answers
  * @returns {Promise<HTMLElement>} the tutor's element
  */
 export const mount = async(host, {
-    contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, questionid = 0,
-    speech = false, speechlang = '',
+    contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, getOutcome = null,
+    openquiz = false, questionid = 0, speech = false, speechlang = '',
 }) => {
     const s = await loadStrings(name);
     const wrapper = document.createElement('div');
@@ -200,15 +202,21 @@ export const mount = async(host, {
     const moreButton = wrapper.querySelector('[data-action="more"]');
     const disclosure = wrapper.querySelector('[data-region="disclosure"]');
     const chipsBar = wrapper.querySelector('[data-region="chips"]');
+    const errorChip = chipsBar.querySelector('[data-chip="error"]');
     const followupForm = wrapper.querySelector('[data-region="followup"]');
     const questionInput = wrapper.querySelector('[data-region="question"]');
     const sendButton = wrapper.querySelector('[data-action="send"]');
+    const isTesla = name.trim().toLowerCase() === 'tesla';
+    const aiDisclosure = isTesla ? s.disclosure : s.disclosure_other;
+    const rulesDisclosure = isTesla ? s.disclosure_rules : s.disclosure_rules_other;
     let level = 0;
     let lastWork = null;
     // The work for which the tutor already asked the student to run it first.
     let runFirstWork = null;
     let busy = false;
     let history = [];
+    let openquizActive = Boolean(openquiz);
+    let openquizShown = false;
     let compact = readCompact();
 
     const applyCompact = (value) => {
@@ -255,6 +263,16 @@ export const mount = async(host, {
     const currentVoice = () => pickVoice(window.speechSynthesis.getVoices(), textlang);
     let speakingButton = null;
 
+    const refreshListenButtons = () => {
+        const hidden = currentVoice() === null;
+        bubble.querySelectorAll('.local_labtutor-listen').forEach((btn) => {
+            btn.hidden = hidden;
+        });
+    };
+    if (canSpeak) {
+        window.speechSynthesis.addEventListener('voiceschanged', refreshListenButtons);
+    }
+
     const stopSpeaking = () => {
         if (canSpeak) {
             window.speechSynthesis.cancel();
@@ -281,13 +299,8 @@ export const mount = async(host, {
         button.className = 'btn btn-link btn-sm local_labtutor-listen';
         button.textContent = s.listen;
         button.setAttribute('aria-pressed', 'false');
-        // Without a voice that can read the language of the site the button would only mangle it: hide it. The voices
-        // of some browsers load late, so look again when they change.
-        const refresh = () => {
-            button.hidden = currentVoice() === null;
-        };
-        refresh();
-        window.speechSynthesis.addEventListener('voiceschanged', refresh);
+        // Without a voice that can read the language of the site the button would only mangle it: hide it.
+        button.hidden = currentVoice() === null;
         button.addEventListener('click', () => {
             const wasMine = speakingButton === button;
             stopSpeaking();
@@ -295,6 +308,10 @@ export const mount = async(host, {
                 return;
             }
             const voice = currentVoice();
+            if (!voice) {
+                button.hidden = true;
+                return;
+            }
             const utterance = new window.SpeechSynthesisUtterance(speakable(text, s, textlang, voice.lang));
             utterance.voice = voice;
             utterance.lang = voice.lang;
@@ -320,12 +337,15 @@ export const mount = async(host, {
         }
     };
 
-    const moodFor = (text, problem) => (!problem && /\b(correct|tačno|тачно|bravo|odlično|одлично)\b/i.test(text)
-        ? 'celebrate' : 'hint');
+    const outcomeOf = () => (getOutcome ? (getOutcome() || '').trim() : null);
 
     const showInteractiveAi = (visible) => {
         followupForm.hidden = !visible;
         chipsBar.hidden = !visible;
+        if (visible && errorChip) {
+            const outcome = outcomeOf();
+            errorChip.hidden = outcome !== null && outcome !== 'error';
+        }
     };
 
     /**
@@ -341,11 +361,15 @@ export const mount = async(host, {
             extra = null;
         }
         typingEl.remove();
+        if (openquizActive && !openquizShown) {
+            appendMessage(bubble, 'tutor', s.openquiz);
+            openquizShown = true;
+        }
         const msg = appendMessage(bubble, 'tutor', s[`fallback${level}`], extra);
         addListen(msg, s[`fallback${level}`]);
-        disclosure.textContent = s.disclosure_rules;
+        disclosure.textContent = rulesDisclosure;
         showInteractiveAi(false);
-        setState('hint');
+        setState(openquizActive ? 'warn' : 'hint');
     };
 
     const fromAi = async(work, question, typingEl) => {
@@ -356,11 +380,12 @@ export const mount = async(host, {
         };
         const result = await Ajax.call([{methodname: 'local_labtutor_ask', args}])[0];
         typingEl.remove();
-        addListen(appendMessage(bubble, 'tutor', result.text), result.text);
-        disclosure.textContent = s.disclosure;
+        const clean = plainText(result.text);
+        addListen(appendMessage(bubble, 'tutor', clean), clean);
+        disclosure.textContent = aiDisclosure;
         showInteractiveAi(true);
-        setState(moodFor(result.text, problem));
-        recordTurn(question || `Level ${level} hint`, result.text);
+        setState(outcomeOf() === 'ok' ? 'celebrate' : 'hint');
+        recordTurn(question || `Level ${level} hint`, clean);
     };
 
     const handlePolicy = async(retry) => {
@@ -390,6 +415,11 @@ export const mount = async(host, {
             rollbackLevel(question);
             await handlePolicy(() => ask(question));
             return true;
+        }
+        if (e && e.errorcode === 'openquiz') {
+            openquizActive = true;
+            await fromRules(typingEl);
+            return false;
         }
         if (!e || !RULES_AFTER.includes(e.errorcode)) {
             typingEl.remove();
@@ -456,6 +486,7 @@ export const mount = async(host, {
             level = 0;
             history = [];
             lastWork = work;
+            openquizShown = false;
             bubble.replaceChildren();
         }
         if (question) {
