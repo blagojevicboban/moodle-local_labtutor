@@ -50,14 +50,9 @@ class tutor {
 
     /**
      * Terms of programming for the languages in which small AI models invent words, by the start of the language name
-     * that prompt() gets. The words are those of the school books; the model gets them in the script of the answer.
+     * that prompt() gets. The words are those of the school books, in the Latin script: see the class cyrillic.
      */
     const TERMS = [
-        'Serbian (Cyrillic' => 'override = надјачати, overriding = надјачавање, abstract class = апстрактна класа, ' .
-            'method = метода, inheritance = наслеђивање, base class = основна класа, derived class = изведена класа, ' .
-            'keyword = кључна реч, loop = петља, condition = услов, variable = променљива, array = низ, ' .
-            'index = индекс, function = функција, parameter = параметар, return value = повратна вредност, ' .
-            'compiler = компајлер',
         'Serbian' => 'override = nadjačati, overriding = nadjačavanje, abstract class = apstraktna klasa, ' .
             'method = metoda, inheritance = nasleđivanje, base class = osnovna klasa, derived class = izvedena klasa, ' .
             'keyword = ključna reč, loop = petlja, condition = uslov, variable = promenljiva, array = niz, ' .

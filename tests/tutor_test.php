@@ -50,16 +50,13 @@ final class tutor_test extends \advanced_testcase {
     }
 
     /**
-     * The words for the terms of programming are given for Serbian, in the script of the answer, and for no other language.
+     * The words for the terms of programming are given for Serbian, in the Latin script, and for no other language.
      */
     public function test_prompt_terms(): void {
         $prompt = fn(string $language) => tutor::prompt('codelab', 1, 'C#', '', 'int x;', '', $language);
         $latin = $prompt('Serbian (Latin script)');
         $this->assertStringContainsString('override = nadjačati', $latin);
         $this->assertStringNotContainsString('надјачати', $latin);
-        $cyrillic = $prompt('Serbian (Cyrillic script)');
-        $this->assertStringContainsString('override = надјачати', $cyrillic);
-        $this->assertStringNotContainsString('nadjačati', $cyrillic);
         $this->assertStringNotContainsString('Use these words', $prompt('English'));
         // The terms are an instruction, so they stand before the data of the student.
         $this->assertLessThan(strpos($latin, "\n<student_work>\n"), strpos($latin, 'nadjačati'));

@@ -352,4 +352,44 @@ final class ask_test extends \advanced_testcase {
             \core\di::reset_container();
         }
     }
+
+    /**
+     * On a site in Serbian Cyrillic the AI is asked for the Latin script and the student gets Cyrillic.
+     */
+    public function test_ask_serbian_cyrillic(): void {
+        global $SESSION;
+        $ref = new \ReflectionMethod(\core_ai\manager::class, 'is_action_available');
+        if ($ref->isStatic()) {
+            $this->markTestSkipped('DI core_ai manager stub requires Moodle 5.0+.');
+        }
+        $this->resetAfterTest();
+        [$context, $user] = $this->setup_student();
+        set_config('enabled', 1, 'local_labtutor');
+        set_config('useai', 1, 'local_labtutor');
+        \core_ai\manager::user_policy_accepted((int) $user->id, $context->id);
+        $captured = '';
+        $response = new \core_ai\aiactions\responses\response_generate_text(true);
+        $response->set_response_data(['generatedcontent' => 'Klasa Ucenik nema override.']);
+        $manager = $this->createMock(\core_ai\manager::class);
+        $manager->method('is_action_available')->willReturn(true);
+        if (method_exists(\core_ai\manager::class, 'is_action_enabled_in_context')) {
+            $manager->method('is_action_enabled_in_context')->willReturn(true);
+        }
+        $manager->method('process_action')->willReturnCallback(function ($action) use (&$captured, $response) {
+            $captured = $action->get_configuration('prompttext');
+            return $response;
+        });
+        \core\di::set(\core_ai\manager::class, $manager);
+        $SESSION->forcelang = 'sr_cr';
+
+        try {
+            $result = ask::execute($context->id, 'codelab', 1, 'C#', '', 'class Ucenik {}', '', 0, 'Шта је љубав?');
+            $this->assertSame('Класа Ucenik нема override.', $result['text']);
+            $this->assertStringContainsString('(Latin script)', $captured);
+            $this->assertStringContainsString('Šta je ljubav?', $captured);
+        } finally {
+            unset($SESSION->forcelang);
+            \core\di::reset_container();
+        }
+    }
 }

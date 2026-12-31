@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 – 2026-12-31 (alpha)
+
+- Serbian Cyrillic (`sr_cr`): the AI answers in the Latin script and the server converts the answer to Cyrillic. Before, a
+  small model answered in the wrong script or mixed both in one word. Keywords and names from the program stay as they are.
+- Serbian: the message about the open quiz addresses the student formally, like all other texts.
+
 ## 0.5.1 – 2026-12-30 (alpha)
 
 - Quizzes: the message about the open quiz names the quiz. An attempt the student cannot return to (left the course, hidden

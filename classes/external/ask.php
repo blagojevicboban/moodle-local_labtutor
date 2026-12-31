@@ -20,6 +20,7 @@ use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use local_labtutor\local\cyrillic;
 use local_labtutor\local\tutor;
 
 /**
@@ -105,10 +106,10 @@ class ask extends external_api {
         }
         $reservation = tutor::reserve_requests((int) $USER->id, tutor::course_id($context));
         $task = tutor::in_quiz($context) ? tutor::question_task($params['questionid']) : $params['task'];
-        // The international name of the language of the user (Serbian has two scripts).
+        // The international name of the language of the user. The AI writes Serbian in the Latin script, also for sr_cr.
+        $cyrillic = current_language() === 'sr_cr';
         $language = get_string('thislanguageint', 'langconfig');
-        $scripts = ['sr_lt' => ' (Latin script)', 'sr_cr' => ' (Cyrillic script)'];
-        $language .= $scripts[current_language()] ?? '';
+        $language .= $cyrillic || current_language() === 'sr_lt' ? ' (Latin script)' : '';
         $action = new \core_ai\aiactions\generate_text(
             contextid: $context->id,
             userid: (int) $USER->id,
@@ -120,8 +121,8 @@ class ask extends external_api {
                 $params['work'],
                 $params['problem'],
                 $language,
-                $params['question'],
-                $params['history']
+                $cyrillic ? cyrillic::to_latin($params['question']) : $params['question'],
+                $cyrillic ? cyrillic::to_latin($params['history']) : $params['history']
             ),
         );
         try {
@@ -142,7 +143,7 @@ class ask extends external_api {
             debugging('local_labtutor AI error: empty generatedcontent', DEBUG_DEVELOPER);
             throw new \moodle_exception('aifailed', 'local_labtutor');
         }
-        return ['text' => $text];
+        return ['text' => $cyrillic ? cyrillic::from_latin($text, $params['work']) : $text];
     }
 
     /**
