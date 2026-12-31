@@ -1,10 +1,15 @@
-/* The lab tutor: floating translucent chatbot pill and glass popover chat card in the bottom-right corner. */
+/* The lab tutor: floating translucent chatbot pill and glass popover chat card. */
 .local_labtutor-host {
     bottom: 4.5rem;
     pointer-events: none;
     position: fixed;
     right: 1.25rem;
     z-index: 1040;
+}
+
+.local_labtutor-host.is-left {
+    left: 1.25rem;
+    right: auto;
 }
 
 .local_labtutor-host[hidden] {
@@ -17,15 +22,17 @@
     --labtutor-shirt: #fff;
     --labtutor-tie: #8a1c2b;
     --labtutor-skin: #f1cfae;
-    --labtutor-hair: #3b3b40;
+    --labtutor-hair: #d5dce6;
+    --labtutor-moustache: #4a4e57;
     --labtutor-eye: #222;
     --labtutor-mouth: #8a4b3a;
+    --labtutor-spark: #f59e0b;
     --labtutor-ring-thinking: #0d6efd;
     --labtutor-ring-hint: #0d6efd;
     --labtutor-ring-celebrate: #198754;
     --labtutor-ring-warn: #d97706;
-    --labtutor-glass: rgba(255, 255, 255, 0.78);
-    --labtutor-glass-panel: rgba(255, 255, 255, 0.86);
+    --labtutor-glass: rgba(255, 255, 255, 0.82);
+    --labtutor-glass-panel: rgba(255, 255, 255, 0.9);
     --labtutor-glass-border: rgba(15, 23, 42, 0.14);
     --labtutor-glass-text: #0f172a;
     --labtutor-bubble-bg: rgba(15, 23, 42, 0.055);
@@ -35,6 +42,14 @@
     --labtutor-chip-hover: rgba(13, 110, 253, 0.14);
     --labtutor-badge-bg: rgba(13, 110, 253, 0.12);
     --labtutor-badge-text: #0a58ca;
+    --labtutor-mode-rules-bg: rgba(15, 23, 42, 0.08);
+    --labtutor-mode-rules-text: #334155;
+    --labtutor-mode-warn-bg: rgba(217, 119, 6, 0.16);
+    --labtutor-mode-warn-text: #92400e;
+    --labtutor-code-bg: rgba(15, 23, 42, 0.08);
+    --labtutor-code-border: rgba(15, 23, 42, 0.14);
+    --labtutor-step-idle: rgba(15, 23, 42, 0.18);
+    --labtutor-step-active: #0d6efd;
     align-items: flex-end;
     display: flex;
     flex-direction: column-reverse;
@@ -43,17 +58,24 @@
     pointer-events: auto;
 }
 
-[data-bs-theme="dark"] .local_labtutor {
+.local_labtutor-host.is-left .local_labtutor {
+    align-items: flex-start;
+}
+
+[data-bs-theme="dark"] .local_labtutor,
+.theme-dark .local_labtutor {
     --labtutor-bg: #25364a;
     --labtutor-suit: #1b2636;
     --labtutor-shirt: #e9ecef;
     --labtutor-tie: #c43c4e;
     --labtutor-skin: #e5be9b;
-    --labtutor-hair: #c5cad3;
+    --labtutor-hair: #d5dce6;
+    --labtutor-moustache: #9aa3b2;
     --labtutor-eye: #14171c;
     --labtutor-mouth: #a65c49;
-    --labtutor-glass: rgba(24, 28, 38, 0.78);
-    --labtutor-glass-panel: rgba(24, 28, 38, 0.88);
+    --labtutor-spark: #fbbf24;
+    --labtutor-glass: rgba(24, 28, 38, 0.82);
+    --labtutor-glass-panel: rgba(24, 28, 38, 0.92);
     --labtutor-glass-border: rgba(241, 245, 249, 0.18);
     --labtutor-glass-text: #f1f5f9;
     --labtutor-bubble-bg: rgba(255, 255, 255, 0.08);
@@ -63,6 +85,14 @@
     --labtutor-chip-hover: rgba(59, 130, 246, 0.25);
     --labtutor-badge-bg: rgba(59, 130, 246, 0.22);
     --labtutor-badge-text: #93c5fd;
+    --labtutor-mode-rules-bg: rgba(255, 255, 255, 0.12);
+    --labtutor-mode-rules-text: #cbd5e1;
+    --labtutor-mode-warn-bg: rgba(245, 158, 11, 0.22);
+    --labtutor-mode-warn-text: #fcd34d;
+    --labtutor-code-bg: rgba(255, 255, 255, 0.12);
+    --labtutor-code-border: rgba(241, 245, 249, 0.2);
+    --labtutor-step-idle: rgba(241, 245, 249, 0.24);
+    --labtutor-step-active: #60a5fa;
 }
 
 .local_labtutor-launcher {
@@ -105,13 +135,19 @@
     color: var(--labtutor-glass-text);
     display: inline-flex;
     font-size: 0.85rem;
-    height: 1.65rem;
+    height: 1.55rem;
     justify-content: center;
     line-height: 1;
-    opacity: 0.72;
+    opacity: 0.38;
     padding: 0;
     transition: opacity 0.15s ease, transform 0.15s ease;
-    width: 1.65rem;
+    width: 1.55rem;
+}
+
+.local_labtutor-launcher:hover .local_labtutor-compact-toggle,
+.local_labtutor-launcher:focus-within .local_labtutor-compact-toggle,
+.local_labtutor.is-compact .local_labtutor-compact-toggle {
+    opacity: 0.85;
 }
 
 .local_labtutor-compact-toggle:hover,
@@ -161,15 +197,31 @@
     fill: var(--labtutor-hair);
 }
 
+.local_labtutor-moustache {
+    fill: var(--labtutor-moustache);
+}
+
 .local_labtutor-eye {
     fill: var(--labtutor-eye);
 }
 
-.local_labtutor-mouth {
+.local_labtutor-mouth,
+.local_labtutor-smile {
     fill: none;
     stroke: var(--labtutor-mouth);
     stroke-linecap: round;
-    stroke-width: 1.2;
+    stroke-width: 1.25;
+}
+
+.local_labtutor-smile {
+    opacity: 0;
+}
+
+.local_labtutor-spark {
+    fill: var(--labtutor-spark);
+    opacity: 0;
+    transform-origin: 50px 16px;
+    transition: opacity 0.2s ease;
 }
 
 .local_labtutor-panel {
@@ -184,6 +236,7 @@
     flex-direction: column;
     max-height: calc(100vh - 9rem);
     max-width: calc(100vw - 1.5rem);
+    outline: none;
     padding: 0.75rem 0.9rem;
     width: 24rem;
 }
@@ -197,28 +250,126 @@
     border-bottom: 1px solid var(--labtutor-glass-border);
     display: flex;
     gap: 0.55rem;
-    padding-bottom: 0.5rem;
+    padding-bottom: 0.55rem;
 }
 
 .local_labtutor-head-meta {
     align-items: flex-start;
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.2rem;
     line-height: 1.2;
+    min-width: 0;
 }
 
-.local_labtutor-level {
+.local_labtutor-head-title {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.local_labtutor-mode {
     background: var(--labtutor-badge-bg);
     border-radius: 9999px;
     color: var(--labtutor-badge-text);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.08rem 0.45rem;
+}
+
+.local_labtutor-mode[data-mode="rules"] {
+    background: var(--labtutor-mode-rules-bg);
+    color: var(--labtutor-mode-rules-text);
+}
+
+.local_labtutor-mode[data-mode="paused"] {
+    background: var(--labtutor-mode-warn-bg);
+    color: var(--labtutor-mode-warn-text);
+}
+
+.local_labtutor-mode[hidden] {
+    display: none;
+}
+
+.local_labtutor-progress {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.4rem;
+}
+
+.local_labtutor-progress[hidden] {
+    display: none;
+}
+
+.local_labtutor-steps {
+    display: inline-flex;
+    gap: 0.22rem;
+}
+
+.local_labtutor-step {
+    background: var(--labtutor-step-idle);
+    border-radius: 9999px;
+    height: 0.35rem;
+    transition: background-color 0.2s ease, width 0.2s ease;
+    width: 0.7rem;
+}
+
+.local_labtutor-step.is-active {
+    background: var(--labtutor-step-active);
+}
+
+.local_labtutor-level {
+    color: var(--labtutor-badge-text);
     font-size: 0.72rem;
     font-weight: 600;
-    padding: 0.1rem 0.5rem;
 }
 
 .local_labtutor-level[hidden] {
     display: none;
+}
+
+.local_labtutor-head-actions {
+    align-items: center;
+    display: inline-flex;
+    flex: none;
+    gap: 0.2rem;
+}
+
+.local_labtutor-iconbtn {
+    align-items: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    color: var(--labtutor-glass-text);
+    display: inline-flex;
+    height: 1.8rem;
+    justify-content: center;
+    opacity: 0.74;
+    padding: 0;
+    transition: background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    width: 1.8rem;
+}
+
+.local_labtutor-iconbtn:hover,
+.local_labtutor-iconbtn:focus-visible {
+    background: var(--labtutor-chip-bg);
+    border-color: var(--labtutor-glass-border);
+    color: var(--labtutor-glass-text);
+    opacity: 1;
+}
+
+.local_labtutor-iconbtn[hidden] {
+    display: none;
+}
+
+.local_labtutor-rate {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0 0.3rem;
+    width: auto;
 }
 
 .local_labtutor-panel-head .local_labtutor-face {
@@ -231,6 +382,11 @@
     box-shadow: 0 0 0 2px var(--labtutor-ring-thinking);
 }
 
+.local_labtutor-panel[data-state="thinking"] .local_labtutor-panel-head .local_labtutor-spark {
+    animation: local-labtutor-spark 1s ease-in-out infinite;
+    opacity: 1;
+}
+
 .local_labtutor-panel[data-state="hint"] .local_labtutor-panel-head .local_labtutor-face {
     box-shadow: 0 0 0 2px var(--labtutor-ring-hint);
 }
@@ -240,19 +396,31 @@
     box-shadow: 0 0 0 2px var(--labtutor-ring-celebrate);
 }
 
+.local_labtutor-panel[data-state="celebrate"] .local_labtutor-panel-head .local_labtutor-mouth {
+    opacity: 0;
+}
+
+.local_labtutor-panel[data-state="celebrate"] .local_labtutor-panel-head .local_labtutor-smile,
+.local_labtutor-panel[data-state="celebrate"] .local_labtutor-panel-head .local_labtutor-spark {
+    opacity: 1;
+}
+
 .local_labtutor-panel[data-state="warn"] .local_labtutor-panel-head .local_labtutor-face {
     box-shadow: 0 0 0 2px var(--labtutor-ring-warn);
 }
 
 .local_labtutor-bubble {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 0.45rem;
     margin: 0.55rem 0;
-    max-height: 16rem;
+    max-height: 21rem;
+    min-height: 0;
     overflow-wrap: anywhere;
     overflow-y: auto;
     padding-right: 0.15rem;
+    scrollbar-width: thin;
 }
 
 .local_labtutor-msg {
@@ -285,6 +453,13 @@
     padding-top: 0.4rem;
 }
 
+.local_labtutor-typing-wrap {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 .local_labtutor-dots {
     align-items: center;
     display: inline-flex;
@@ -307,6 +482,22 @@
 
 .local_labtutor-dot:nth-child(3) {
     animation-delay: 0.36s;
+}
+
+.local_labtutor-userules {
+    background: var(--labtutor-chip-bg);
+    border: 1px solid var(--labtutor-glass-border);
+    border-radius: 9999px;
+    color: var(--labtutor-glass-text);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    padding: 0.2rem 0.55rem;
+}
+
+.local_labtutor-userules:hover,
+.local_labtutor-userules:focus-visible {
+    background: var(--labtutor-chip-hover);
+    color: var(--labtutor-glass-text);
 }
 
 .local_labtutor-chips {
@@ -374,6 +565,48 @@
     line-height: 1.3;
 }
 
+.local_labtutor-listen {
+    align-items: center;
+    background: var(--labtutor-chip-bg);
+    border: 1px solid var(--labtutor-glass-border);
+    border-radius: 9999px;
+    color: var(--labtutor-glass-text);
+    display: inline-flex;
+    font-size: 0.76rem;
+    gap: 0.3rem;
+    line-height: 1.2;
+    margin-top: 0.35rem;
+    padding: 0.18rem 0.55rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.local_labtutor-listen:hover,
+.local_labtutor-listen:focus-visible {
+    background: var(--labtutor-chip-hover);
+    color: var(--labtutor-glass-text);
+    text-decoration: none;
+}
+
+.local_labtutor-listen.is-speaking {
+    background: var(--labtutor-badge-bg);
+    border-color: var(--labtutor-step-active);
+    color: var(--labtutor-badge-text);
+}
+
+.local_labtutor-listen[hidden] {
+    display: none;
+}
+
+.local_labtutor-code {
+    background: var(--labtutor-code-bg);
+    border: 1px solid var(--labtutor-code-border);
+    border-radius: 0.3rem;
+    color: inherit;
+    font-size: 0.86em;
+    padding: 0.05rem 0.3rem;
+}
+
 @keyframes local-labtutor-appear {
     from {
         opacity: 0;
@@ -396,6 +629,19 @@
     50% {
         opacity: 0.78;
         transform: scale(1.04);
+    }
+}
+
+@keyframes local-labtutor-spark {
+    0%,
+    100% {
+        opacity: 0.45;
+        transform: scale(0.92);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.12);
     }
 }
 
@@ -429,20 +675,35 @@
 
 @media (max-width: 576px) {
     .local_labtutor-host {
-        bottom: 1rem;
+        bottom: 1.25rem;
         right: 0.75rem;
+    }
+
+    .local_labtutor-host.is-left {
+        left: 0.75rem;
+        right: auto;
+    }
+
+    .local_labtutor-panel {
+        border-radius: 1rem 1rem 0.75rem 0.75rem;
+        max-height: calc(100vh - 5.5rem);
+        width: calc(100vw - 1.5rem);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .local_labtutor-open,
     .local_labtutor-compact-toggle,
+    .local_labtutor-iconbtn,
     .local_labtutor-face,
+    .local_labtutor-spark,
+    .local_labtutor-step,
     .local_labtutor-panel,
     .local_labtutor-msg,
     .local_labtutor-chip,
     .local_labtutor-dot,
     .local_labtutor-panel[data-state="thinking"] .local_labtutor-panel-head .local_labtutor-face,
+    .local_labtutor-panel[data-state="thinking"] .local_labtutor-panel-head .local_labtutor-spark,
     .local_labtutor-panel[data-state="celebrate"] .local_labtutor-panel-head .local_labtutor-face {
         animation: none;
         transform: none;
@@ -460,18 +721,13 @@
     }
 
     .local_labtutor-msg,
-    .local_labtutor-chip {
+    .local_labtutor-chip,
+    .local_labtutor-listen,
+    .local_labtutor-code {
         border: 2px solid currentcolor;
     }
 
     .local_labtutor-face {
         outline: 1px solid currentcolor;
     }
-}
-
-.local_labtutor-listen {
-    display: block;
-    font-size: 0.8rem;
-    margin-top: 0.25rem;
-    padding: 0;
 }

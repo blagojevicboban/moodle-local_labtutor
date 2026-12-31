@@ -30,26 +30,51 @@ import ModalEvents from 'core/modal_events';
 import PolicyModal from 'core_ai/policymodal';
 import Templates from 'core/templates';
 import {getString, getStrings} from 'core/str';
-import {pickVoice, plainText, SAY_KEYS, speakable} from 'local_labtutor/speech';
+import {inlineSegments, pickVoice, plainText, SAY_KEYS, speakable} from 'local_labtutor/speech';
 
 const COMPONENT = 'local_labtutor';
 const MAX_LEVEL = 3;
 const MAX_HISTORY_TURNS = 4;
+const SLOW_MS = 8000;
+const TIMEOUT_MS = 25000;
 const COMPACT_KEY = 'local_labtutor_compact';
+const SIDE_KEY = 'local_labtutor_side';
+const RATE_KEY = 'local_labtutor_rate';
+const RATES = [1, 1.15, 0.85];
+const SVG_NS = 'http://www.w3.org/2000/svg';
 const KEYS = [
-    'asking', 'compact', 'disclosure', 'disclosure_other', 'disclosure_rules', 'disclosure_rules_other', 'emptywork',
-    'expand', 'fallback1', 'fallback2', 'fallback3', 'runfirst', 'typing', 'listen', 'stoplisten', ...SAY_KEYS,
+    'clear', 'compact', 'disclosure', 'disclosure_other', 'disclosure_rules', 'disclosure_rules_other', 'dockleft',
+    'dockright', 'emptywork', 'expand', 'fallback1', 'fallback2', 'fallback3', 'listen', 'mode_ai', 'mode_paused',
+    'mode_rules', 'runfirst', 'stoplisten', 'timeout', 'typing', 'userules', ...SAY_KEYS,
 ];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
 const RULES_AFTER = ['aioff', 'aifailed'];
 
 /** Kinds of lab where the student runs the work: without the messages of a run the AI only guesses. */
-const RUN_KINDS = ['codelab'];
+const RUN_KINDS = ['codelab', 'dblab'];
 
 let strings = null;
 let instanceCount = 0;
+let fullscreenBound = false;
+let voicesBound = false;
+let observer = null;
 const mounted = [];
+
+/**
+ * Remove entries whose lab host is no longer in the document.
+ */
+const pruneMounted = () => {
+    for (let i = mounted.length - 1; i >= 0; i--) {
+        if (!mounted[i].host.isConnected) {
+            if (observer) {
+                observer.unobserve(mounted[i].host);
+            }
+            mounted[i].wrapper.remove();
+            mounted.splice(i, 1);
+        }
+    }
+};
 
 /**
  * Show only the active exercise's floating tutor pill when a page has more than one exercise.
@@ -67,6 +92,63 @@ const activate = (active) => {
 };
 
 /**
+ * Bind a single shared fullscreenchange listener for all mounted tutor instances.
+ */
+const bindFullscreen = () => {
+    if (fullscreenBound) {
+        return;
+    }
+    fullscreenBound = true;
+    document.addEventListener('fullscreenchange', () => {
+        pruneMounted();
+        const target = document.fullscreenElement || document.body;
+        mounted.forEach((entry) => target.append(entry.wrapper));
+    });
+};
+
+/**
+ * Bind a single shared voiceschanged listener for all mounted tutor instances.
+ */
+const bindVoices = () => {
+    if (voicesBound || !('speechSynthesis' in window)) {
+        return;
+    }
+    voicesBound = true;
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+        pruneMounted();
+        mounted.forEach((entry) => entry.refreshListen());
+    });
+};
+
+/**
+ * Observe lab hosts on multi-exercise pages so scrolling brings the visible exercise's tutor forward.
+ *
+ * @param {HTMLElement} host
+ */
+const observeHost = (host) => {
+    if (!('IntersectionObserver' in window)) {
+        return;
+    }
+    if (!observer) {
+        observer = new window.IntersectionObserver((entries) => {
+            if (mounted.length <= 1 || mounted.some((m) => m.isOpen())) {
+                return;
+            }
+            const visible = entries.filter((e) => e.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+            if (!visible.length) {
+                return;
+            }
+            const match = mounted.find((m) => m.host === visible[0].target);
+            if (match) {
+                activate(match);
+            }
+        }, {threshold: [0.35, 0.7]});
+    }
+    observer.observe(host);
+};
+
+/**
  * Strings of the tutor, loaded once.
  *
  * @param {string} name the name of the tutor
@@ -81,29 +163,69 @@ const loadStrings = async(name) => {
 };
 
 /**
- * Read saved compact mode preference from localStorage safely.
+ * Read a saved preference from localStorage safely.
  *
+ * @param {string} key
+ * @param {string} expected
  * @returns {boolean}
  */
-const readCompact = () => {
+const readPref = (key, expected) => {
     try {
-        return window.localStorage.getItem(COMPACT_KEY) === '1';
+        return window.localStorage.getItem(key) === expected;
     } catch (e) {
         return false;
     }
 };
 
 /**
- * Persist compact mode preference in localStorage safely.
+ * Read saved speech rate from localStorage safely.
  *
- * @param {boolean} compact
+ * @returns {number}
  */
-const saveCompact = (compact) => {
+const readRate = () => {
     try {
-        window.localStorage.setItem(COMPACT_KEY, compact ? '1' : '0');
+        const parsed = parseFloat(window.localStorage.getItem(RATE_KEY));
+        return RATES.includes(parsed) ? parsed : 1;
+    } catch (e) {
+        return 1;
+    }
+};
+
+/**
+ * Persist a preference in localStorage safely.
+ *
+ * @param {string} key
+ * @param {string} value
+ */
+const savePref = (key, value) => {
+    try {
+        window.localStorage.setItem(key, value);
     } catch (e) {
         // Ignore storage errors in private mode.
     }
+};
+
+/**
+ * Create a small inline SVG speaker icon for the Listen button.
+ *
+ * @returns {SVGElement}
+ */
+const createSpeakerIcon = () => {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('width', '12');
+    svg.setAttribute('height', '12');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', 'M2.5 6h2.7L8.5 3.3v9.4L5.2 10H2.5zM10.8 5.5a3.5 3.5 0 0 1 0 5M12.6 3.8a6 6 0 0 1 0 8.4');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.4');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.append(path);
+    return svg;
 };
 
 /**
@@ -113,14 +235,28 @@ const saveCompact = (compact) => {
  * @param {string} role 'tutor' or 'student'
  * @param {string} text
  * @param {?HTMLElement} [extra]
+ * @param {boolean} [formatCode] render single-backtick segments as inline <code> elements
  * @returns {HTMLElement}
  */
-const appendMessage = (thread, role, text, extra = null) => {
+const appendMessage = (thread, role, text, extra = null, formatCode = false) => {
     const msg = document.createElement('div');
     msg.className = `local_labtutor-msg local_labtutor-msg-${role}`;
     const p = document.createElement('p');
     p.className = 'mb-0';
-    p.textContent = text;
+    if (formatCode) {
+        inlineSegments(text).forEach((seg) => {
+            if (seg.code) {
+                const code = document.createElement('code');
+                code.className = 'local_labtutor-code';
+                code.textContent = seg.text;
+                p.append(code);
+            } else {
+                p.append(document.createTextNode(seg.text));
+            }
+        });
+    } else {
+        p.textContent = text;
+    }
     msg.append(p);
     if (extra) {
         extra.classList.add('local_labtutor-extra');
@@ -132,15 +268,17 @@ const appendMessage = (thread, role, text, extra = null) => {
 };
 
 /**
- * Append a 3-dot typing indicator to the chat thread while waiting for an answer.
+ * Append a 3-dot typing indicator to the chat thread, with a delayed button to switch to rule-based hints.
  *
  * @param {HTMLElement} thread
  * @param {string} label accessible label
- * @returns {HTMLElement}
+ * @param {string} fallbackLabel text for the fallback button
+ * @param {?function(): void} onFallback called when the student chooses rule-based hints
+ * @returns {{el: HTMLElement, showFallback: function(): void}}
  */
-const appendTyping = (thread, label) => {
+const appendTyping = (thread, label, fallbackLabel = '', onFallback = null) => {
     const msg = document.createElement('div');
-    msg.className = 'local_labtutor-msg local_labtutor-msg-tutor';
+    msg.className = 'local_labtutor-msg local_labtutor-msg-tutor local_labtutor-typing-wrap';
     const dots = document.createElement('span');
     dots.className = 'local_labtutor-dots';
     dots.setAttribute('aria-label', label);
@@ -150,9 +288,27 @@ const appendTyping = (thread, label) => {
         dots.append(dot);
     }
     msg.append(dots);
+    let fallbackBtn = null;
+    if (fallbackLabel && onFallback) {
+        fallbackBtn = document.createElement('button');
+        fallbackBtn.type = 'button';
+        fallbackBtn.className = 'btn btn-sm local_labtutor-userules';
+        fallbackBtn.textContent = fallbackLabel;
+        fallbackBtn.hidden = true;
+        fallbackBtn.addEventListener('click', onFallback);
+        msg.append(fallbackBtn);
+    }
     thread.append(msg);
     thread.scrollTop = thread.scrollHeight;
-    return msg;
+    return {
+        el: msg,
+        showFallback: () => {
+            if (fallbackBtn) {
+                fallbackBtn.hidden = false;
+                thread.scrollTop = thread.scrollHeight;
+            }
+        },
+    };
 };
 
 /**
@@ -174,11 +330,13 @@ const appendTyping = (thread, label) => {
  * @param {number} [options.questionid] question id inside a quiz (0 outside a quiz)
  * @param {boolean} [options.speech] show the Listen button (the voice of the browser)
  * @param {string} [options.speechlang] Moodle language code of the answers
+ * @param {?Array<{id?: string, label: string, errorOnly?: boolean}>} [options.chips] custom quick-ask chips for the lab
+ * @param {?boolean} [options.runFirst] override whether the tutor asks the student to run work before the first AI hint
  * @returns {Promise<HTMLElement>} the tutor's element
  */
 export const mount = async(host, {
     contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, getOutcome = null,
-    openquiz = '', questionid = 0, speech = false, speechlang = '',
+    openquiz = '', questionid = 0, speech = false, speechlang = '', chips = null, runFirst = null,
 }) => {
     const s = await loadStrings(name);
     const wrapper = document.createElement('div');
@@ -189,20 +347,42 @@ export const mount = async(host, {
     Templates.replaceNodeContents(wrapper, html, js);
     // The pill is position: fixed, but a lab host can be a sticky or transformed box that traps it in its own stacking
     // context, under neighbouring panes. So it lives in the body (or in the fullscreen element while a lab is full screen).
-    const home = () => document.fullscreenElement || document.body;
-    home().append(wrapper);
-    document.addEventListener('fullscreenchange', () => home().append(wrapper));
+    (document.fullscreenElement || document.body).append(wrapper);
+    bindFullscreen();
 
     const root = wrapper.querySelector('[data-region="labtutor"]');
     const openButton = wrapper.querySelector('[data-action="open"]');
     const compactButton = wrapper.querySelector('[data-action="compact"]');
+    const rateButton = wrapper.querySelector('[data-action="rate"]');
+    const dockButton = wrapper.querySelector('[data-action="dock"]');
+    const clearButton = wrapper.querySelector('[data-action="clear"]');
     const panel = wrapper.querySelector('[data-region="panel"]');
     const bubble = wrapper.querySelector('[data-region="bubble"]');
+    const modeBadge = wrapper.querySelector('[data-region="mode"]');
+    const progressBox = wrapper.querySelector('[data-region="progress"]');
+    const stepEls = Array.from(wrapper.querySelectorAll('.local_labtutor-step'));
     const levelBadge = wrapper.querySelector('[data-region="level"]');
     const moreButton = wrapper.querySelector('[data-action="more"]');
     const disclosure = wrapper.querySelector('[data-region="disclosure"]');
     const chipsBar = wrapper.querySelector('[data-region="chips"]');
-    const errorChip = chipsBar.querySelector('[data-chip="error"]');
+    if (Array.isArray(chips) && chips.length) {
+        chipsBar.replaceChildren();
+        chips.forEach((chip) => {
+            if (!chip || !chip.label) {
+                return;
+            }
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'local_labtutor-chip';
+            btn.dataset.chip = chip.id || 'custom';
+            if (chip.errorOnly) {
+                btn.dataset.errorOnly = '1';
+            }
+            btn.textContent = chip.label;
+            chipsBar.append(btn);
+        });
+    }
+    const errorChips = Array.from(chipsBar.querySelectorAll('[data-chip="error"], [data-error-only="1"]'));
     const followupForm = wrapper.querySelector('[data-region="followup"]');
     const questionInput = wrapper.querySelector('[data-region="question"]');
     const sendButton = wrapper.querySelector('[data-action="send"]');
@@ -217,7 +397,23 @@ export const mount = async(host, {
     let history = [];
     let openquizText = openquiz;
     let openquizShown = false;
-    let compact = readCompact();
+    let compact = readPref(COMPACT_KEY, '1');
+    let dockedLeft = readPref(SIDE_KEY, 'left');
+    let speechRate = readRate();
+    let requestToken = 0;
+    let slowTimer = null;
+    let timeoutTimer = null;
+
+    const clearTimers = () => {
+        if (slowTimer) {
+            window.clearTimeout(slowTimer);
+            slowTimer = null;
+        }
+        if (timeoutTimer) {
+            window.clearTimeout(timeoutTimer);
+            timeoutTimer = null;
+        }
+    };
 
     const applyCompact = (value) => {
         compact = value;
@@ -228,6 +424,46 @@ export const mount = async(host, {
         compactButton.firstElementChild.textContent = compact ? '+' : '\u2212';
     };
     applyCompact(compact);
+
+    const applySide = (left) => {
+        dockedLeft = left;
+        wrapper.classList.toggle('is-left', left);
+        const label = left ? s.dockright : s.dockleft;
+        dockButton.title = label;
+        dockButton.setAttribute('aria-label', label);
+    };
+    applySide(dockedLeft);
+
+    const setMode = (mode) => {
+        if (!mode) {
+            modeBadge.hidden = true;
+            return;
+        }
+        modeBadge.dataset.mode = mode;
+        modeBadge.textContent = s[`mode_${mode}`];
+        modeBadge.hidden = false;
+    };
+
+    const syncClearButton = () => {
+        clearButton.hidden = bubble.children.length === 0;
+    };
+
+    const canSpeak = speech && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    const textlang = speechlang || document.documentElement.lang || 'en';
+    const currentVoice = () => pickVoice(window.speechSynthesis.getVoices(), textlang);
+    let speakingButton = null;
+
+    const stopSpeaking = () => {
+        if (canSpeak) {
+            window.speechSynthesis.cancel();
+        }
+        if (speakingButton) {
+            speakingButton.querySelector('.local_labtutor-listen-label').textContent = s.listen;
+            speakingButton.classList.remove('is-speaking');
+            speakingButton.setAttribute('aria-pressed', 'false');
+            speakingButton = null;
+        }
+    };
 
     const setOpen = (open) => {
         if (!open) {
@@ -242,47 +478,58 @@ export const mount = async(host, {
     };
 
     const updateLevelBadge = async() => {
+        stepEls.forEach((step) => step.classList.toggle('is-active', Number(step.dataset.step) <= level));
         if (level <= 0) {
+            progressBox.hidden = true;
             levelBadge.hidden = true;
             return;
         }
         levelBadge.textContent = await getString('levelbadge', COMPONENT, {level, max: MAX_LEVEL});
+        progressBox.hidden = false;
         levelBadge.hidden = false;
     };
 
-    const entry = {host, wrapper, setOpen};
+    const applyRate = async(rate) => {
+        speechRate = rate;
+        rateButton.textContent = `${rate}\u00d7`;
+        const label = await getString('speechrate', COMPONENT, String(rate));
+        rateButton.title = label;
+        rateButton.setAttribute('aria-label', label);
+    };
+    applyRate(speechRate);
+
+    const refreshListenButtons = () => {
+        if (!canSpeak) {
+            rateButton.hidden = true;
+            return;
+        }
+        const hidden = currentVoice() === null;
+        rateButton.hidden = hidden;
+        bubble.querySelectorAll('.local_labtutor-listen').forEach((btn) => {
+            btn.hidden = hidden;
+        });
+    };
+    refreshListenButtons();
+    if (canSpeak) {
+        bindVoices();
+    }
+
+    const entry = {
+        host,
+        wrapper,
+        setOpen,
+        isOpen: () => !panel.hidden,
+        applySide,
+        applyRate,
+        refreshListen: refreshListenButtons,
+    };
     mounted.push(entry);
     if (mounted.length > 1) {
         wrapper.hidden = true;
     }
     host.addEventListener('pointerdown', () => activate(entry));
     host.addEventListener('focusin', () => activate(entry));
-
-    const canSpeak = speech && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-    const textlang = speechlang || document.documentElement.lang || 'en';
-    const currentVoice = () => pickVoice(window.speechSynthesis.getVoices(), textlang);
-    let speakingButton = null;
-
-    const refreshListenButtons = () => {
-        const hidden = currentVoice() === null;
-        bubble.querySelectorAll('.local_labtutor-listen').forEach((btn) => {
-            btn.hidden = hidden;
-        });
-    };
-    if (canSpeak) {
-        window.speechSynthesis.addEventListener('voiceschanged', refreshListenButtons);
-    }
-
-    const stopSpeaking = () => {
-        if (canSpeak) {
-            window.speechSynthesis.cancel();
-        }
-        if (speakingButton) {
-            speakingButton.textContent = s.listen;
-            speakingButton.setAttribute('aria-pressed', 'false');
-            speakingButton = null;
-        }
-    };
+    observeHost(host);
 
     /**
      * Add a Listen button under a tutor message; it reads the message aloud with the voice of the browser.
@@ -296,8 +543,12 @@ export const mount = async(host, {
         }
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'btn btn-link btn-sm local_labtutor-listen';
-        button.textContent = s.listen;
+        button.className = 'btn btn-sm local_labtutor-listen';
+        button.append(createSpeakerIcon());
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'local_labtutor-listen-label';
+        labelSpan.textContent = s.listen;
+        button.append(labelSpan);
         button.setAttribute('aria-pressed', 'false');
         // Without a voice that can read the language of the site the button would only mangle it: hide it.
         button.hidden = currentVoice() === null;
@@ -315,13 +566,17 @@ export const mount = async(host, {
             const utterance = new window.SpeechSynthesisUtterance(speakable(text, s, textlang, voice.lang));
             utterance.voice = voice;
             utterance.lang = voice.lang;
-            utterance.addEventListener('end', () => {
+            utterance.rate = speechRate;
+            const resetButton = () => {
                 if (speakingButton === button) {
                     stopSpeaking();
                 }
-            });
+            };
+            utterance.addEventListener('end', resetButton);
+            utterance.addEventListener('error', resetButton);
             speakingButton = button;
-            button.textContent = s.stoplisten;
+            labelSpan.textContent = s.stoplisten;
+            button.classList.add('is-speaking');
             button.setAttribute('aria-pressed', 'true');
             window.speechSynthesis.speak(utterance);
         });
@@ -342,18 +597,31 @@ export const mount = async(host, {
     const showInteractiveAi = (visible) => {
         followupForm.hidden = !visible;
         chipsBar.hidden = !visible;
-        if (visible && errorChip) {
+        if (visible && errorChips.length) {
             const outcome = outcomeOf();
-            errorChip.hidden = outcome !== null && outcome !== 'error';
+            const hideError = outcome !== null && outcome !== 'error';
+            errorChips.forEach((chip) => {
+                chip.hidden = hideError;
+            });
         }
+    };
+
+    const finishBusy = () => {
+        clearTimers();
+        busy = false;
+        bubble.removeAttribute('aria-busy');
+        moreButton.disabled = false;
+        sendButton.disabled = false;
+        syncClearButton();
     };
 
     /**
      * The hint from rules: a generic one for the level, and what the lab can explain about its messages.
      *
      * @param {HTMLElement} typingEl
+     * @param {string} [notice] optional notice shown before the rule-based hint
      */
-    const fromRules = async(typingEl) => {
+    const fromRules = async(typingEl, notice = '') => {
         let extra = null;
         try {
             extra = explain ? await explain() : null;
@@ -361,32 +629,41 @@ export const mount = async(host, {
             extra = null;
         }
         typingEl.remove();
-        if (openquizText && !openquizShown) {
+        if (notice) {
+            appendMessage(bubble, 'tutor', notice);
+        } else if (openquizText && !openquizShown) {
             appendMessage(bubble, 'tutor', openquizText);
             openquizShown = true;
         }
-        const msg = appendMessage(bubble, 'tutor', s[`fallback${level}`], extra);
-        addListen(msg, s[`fallback${level}`]);
+        const hintLevel = Math.max(1, Math.min(level, MAX_LEVEL));
+        const msg = appendMessage(bubble, 'tutor', s[`fallback${hintLevel}`], extra);
+        addListen(msg, s[`fallback${hintLevel}`]);
         disclosure.textContent = rulesDisclosure;
+        setMode(openquizText ? 'paused' : 'rules');
         showInteractiveAi(false);
-        setState(openquizText ? 'warn' : 'hint');
+        setState(openquizText || notice ? 'warn' : 'hint');
     };
 
-    const fromAi = async(work, question, typingEl) => {
+    const fromAi = async(work, question, typingEl, token) => {
         const problem = getProblem();
         const args = {
             contextid, kind, level, lang: lang(), task: getTask(), work, problem, questionid,
             question, history: formatHistory(),
         };
         const result = await Ajax.call([{methodname: 'local_labtutor_ask', args}])[0];
+        if (token !== requestToken) {
+            return false;
+        }
         typingEl.remove();
         openquizText = '';
         const clean = plainText(result.text);
-        addListen(appendMessage(bubble, 'tutor', clean), clean);
+        addListen(appendMessage(bubble, 'tutor', result.text, null, true), clean);
         disclosure.textContent = aiDisclosure;
+        setMode('ai');
         showInteractiveAi(true);
         setState(outcomeOf() === 'ok' ? 'celebrate' : 'hint');
         recordTurn(question || `Level ${level} hint`, clean);
+        return true;
     };
 
     const handlePolicy = async(retry) => {
@@ -438,7 +715,8 @@ export const mount = async(host, {
      *
      * @returns {boolean}
      */
-    const notRunYet = () => ai && RUN_KINDS.includes(kind) && !(getProblem() || '').trim();
+    const needsRun = runFirst === null ? RUN_KINDS.includes(kind) : Boolean(runFirst);
+    const notRunYet = () => ai && needsRun && !(getProblem() || '').trim();
 
     /**
      * Ask the student to run the program first. It is said once for the same work and is no level of help: asking again
@@ -454,10 +732,87 @@ export const mount = async(host, {
         bubble.replaceChildren();
         addListen(appendMessage(bubble, 'tutor', s.runfirst), s.runfirst);
         disclosure.textContent = '';
+        setMode('ai');
+        progressBox.hidden = true;
         levelBadge.hidden = true;
         moreButton.hidden = false;
         showInteractiveAi(false);
         setState('hint');
+        syncClearButton();
+    };
+
+    const clearChat = () => {
+        requestToken += 1;
+        stopSpeaking();
+        clearTimers();
+        busy = false;
+        level = 0;
+        history = [];
+        lastWork = null;
+        runFirstWork = null;
+        openquizShown = false;
+        bubble.replaceChildren();
+        bubble.removeAttribute('aria-busy');
+        disclosure.textContent = '';
+        setMode('');
+        progressBox.hidden = true;
+        levelBadge.hidden = true;
+        moreButton.hidden = true;
+        moreButton.disabled = false;
+        sendButton.disabled = false;
+        showInteractiveAi(false);
+        setState('idle');
+        syncClearButton();
+    };
+
+    const switchToRules = async(typingEl, notice = '') => {
+        requestToken += 1;
+        clearTimers();
+        await fromRules(typingEl, notice);
+        await updateLevelBadge();
+        moreButton.hidden = level >= MAX_LEVEL;
+        finishBusy();
+    };
+
+    const showEmptyWork = () => {
+        bubble.replaceChildren();
+        appendMessage(bubble, 'tutor', s.emptywork);
+        disclosure.textContent = '';
+        setMode('');
+        moreButton.hidden = true;
+        showInteractiveAi(false);
+        progressBox.hidden = true;
+        levelBadge.hidden = true;
+        setState('warn');
+        syncClearButton();
+    };
+
+    const startAiTimers = (token, typing) => {
+        slowTimer = window.setTimeout(() => {
+            if (token === requestToken) {
+                typing.showFallback();
+            }
+        }, SLOW_MS);
+        timeoutTimer = window.setTimeout(() => {
+            if (token === requestToken) {
+                switchToRules(typing.el, s.timeout);
+            }
+        }, TIMEOUT_MS);
+    };
+
+    const fetchHint = async(work, question, typingEl, token) => {
+        if (!ai) {
+            await fromRules(typingEl);
+            return true;
+        }
+        try {
+            return await fromAi(work, question, typingEl, token);
+        } catch (e) {
+            if (token !== requestToken) {
+                return false;
+            }
+            return !(await handleAiError(e, question, typingEl));
+        }
     };
 
     const ask = async(question = '') => {
@@ -466,13 +821,7 @@ export const mount = async(host, {
         }
         const work = (getWork() || '').trim();
         if (!work) {
-            bubble.replaceChildren();
-            appendMessage(bubble, 'tutor', s.emptywork);
-            disclosure.textContent = '';
-            moreButton.hidden = true;
-            showInteractiveAi(false);
-            levelBadge.hidden = true;
-            setState('warn');
+            showEmptyWork();
             return;
         }
         stopSpeaking();
@@ -492,38 +841,40 @@ export const mount = async(host, {
         }
         if (question) {
             appendMessage(bubble, 'student', question);
-            if (level === 0) {
-                level = 1;
-            }
+            level = Math.max(1, level);
         } else {
             level = Math.min(level + 1, MAX_LEVEL);
         }
+        const token = ++requestToken;
         setState('thinking');
-        const typingEl = appendTyping(bubble, s.typing);
+        bubble.setAttribute('aria-busy', 'true');
+        const typing = appendTyping(bubble, s.typing, ai ? s.userules : '', () => {
+            if (token === requestToken) {
+                switchToRules(typing.el);
+            }
+        });
+        syncClearButton();
+        if (ai) {
+            startAiTimers(token, typing);
+        }
         try {
-            if (ai) {
-                try {
-                    await fromAi(work, question, typingEl);
-                } catch (e) {
-                    if (await handleAiError(e, question, typingEl)) {
-                        return;
-                    }
-                }
-            } else {
-                await fromRules(typingEl);
+            const done = await fetchHint(work, question, typing.el, token);
+            if (!done || token !== requestToken) {
+                return;
             }
             await updateLevelBadge();
             moreButton.hidden = level >= MAX_LEVEL;
         } finally {
-            busy = false;
-            moreButton.disabled = false;
-            sendButton.disabled = false;
+            if (token === requestToken) {
+                finishBusy();
+            }
         }
     };
 
     openButton.addEventListener('click', () => {
         if (panel.hidden) {
             setOpen(true);
+            panel.focus({preventScroll: true});
             const work = (getWork() || '').trim();
             // The request to run the program first stays until the student runs it, changes it or asks for more help.
             const waiting = level === 0 && work !== '' && work === runFirstWork && notRunYet();
@@ -536,7 +887,21 @@ export const mount = async(host, {
     });
     compactButton.addEventListener('click', () => {
         applyCompact(!compact);
-        saveCompact(compact);
+        savePref(COMPACT_KEY, compact ? '1' : '0');
+    });
+    dockButton.addEventListener('click', () => {
+        const nextLeft = !dockedLeft;
+        savePref(SIDE_KEY, nextLeft ? 'left' : 'right');
+        mounted.forEach((m) => m.applySide(nextLeft));
+    });
+    rateButton.addEventListener('click', () => {
+        const nextRate = RATES[(RATES.indexOf(speechRate) + 1) % RATES.length];
+        savePref(RATE_KEY, String(nextRate));
+        mounted.forEach((m) => m.applyRate(nextRate));
+    });
+    clearButton.addEventListener('click', () => {
+        clearChat();
+        ask();
     });
     wrapper.querySelector('[data-action="close"]').addEventListener('click', () => {
         setOpen(false);

@@ -50,6 +50,7 @@ final class cyrillic_test extends \advanced_testcase {
             'language and message' => ['U C# greška CS0533 kaže to.', 'У C# грешка CS0533 каже то.'],
             'backticks' => ["Promenite \x60x = broj\x60 ovde.", "Промените \x60x = broj\x60 овде."],
             'mixed scripts' => ['Прилагоди се на заhtеве класе.', 'Прилагоди се на захтеве класе.'],
+            'sql and shell keywords' => ['Proverite join, having, grep i chmod.', 'Проверите join, having, grep и chmod.'],
         ];
     }
 

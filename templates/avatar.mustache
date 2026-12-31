@@ -43,17 +43,52 @@
             <span aria-hidden="true">&minus;</span>
         </button>
     </div>
-    <div class="local_labtutor-panel" data-region="panel" data-state="idle" role="region"
+    <div class="local_labtutor-panel" data-region="panel" data-state="idle" role="region" tabindex="-1"
          aria-label="{{#str}} avatarlabel, local_labtutor, {{name}} {{/str}}" hidden>
         <div class="local_labtutor-panel-head">
             {{> local_labtutor/tesla}}
             <div class="local_labtutor-head-meta">
-                <strong>{{name}}</strong>
-                <span class="local_labtutor-level" data-region="level" hidden></span>
+                <div class="local_labtutor-head-title">
+                    <strong>{{name}}</strong>
+                    <span class="local_labtutor-mode" data-region="mode" hidden></span>
+                </div>
+                <div class="local_labtutor-progress" data-region="progress" hidden>
+                    <span class="local_labtutor-steps" data-region="steps" aria-hidden="true">
+                        <span class="local_labtutor-step" data-step="1"></span>
+                        <span class="local_labtutor-step" data-step="2"></span>
+                        <span class="local_labtutor-step" data-step="3"></span>
+                    </span>
+                    <span class="local_labtutor-level" data-region="level" hidden></span>
+                </div>
             </div>
-            <button type="button" class="btn btn-link btn-sm ms-auto local_labtutor-close" data-action="close">
-                {{#str}} close, local_labtutor {{/str}}
-            </button>
+            <div class="local_labtutor-head-actions">
+                <button type="button" class="btn btn-sm local_labtutor-iconbtn local_labtutor-rate" data-action="rate"
+                        hidden>1&times;</button>
+                <button type="button" class="btn btn-sm local_labtutor-iconbtn" data-action="clear"
+                        title="{{#str}} clear, local_labtutor {{/str}}"
+                        aria-label="{{#str}} clear, local_labtutor {{/str}}" hidden>
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                        <path d="M13 8a5 5 0 1 1-1.4-3.5M13 2.5v2.8h-2.8" fill="none" stroke="currentColor"
+                              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button type="button" class="btn btn-sm local_labtutor-iconbtn" data-action="dock"
+                        title="{{#str}} dockleft, local_labtutor {{/str}}"
+                        aria-label="{{#str}} dockleft, local_labtutor {{/str}}">
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                        <path d="M5 4L2 7l3 3M2.5 7h11M11 6l3 3-3 3" fill="none" stroke="currentColor"
+                              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button type="button" class="btn btn-sm local_labtutor-iconbtn local_labtutor-close" data-action="close"
+                        title="{{#str}} close, local_labtutor {{/str}}"
+                        aria-label="{{#str}} close, local_labtutor {{/str}}">
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                        <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor"
+                              stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
         </div>
         <div class="local_labtutor-bubble" data-region="bubble" aria-live="polite"></div>
         <div class="local_labtutor-chips" data-region="chips" hidden>

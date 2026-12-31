@@ -143,6 +143,17 @@ class ask extends external_api {
             debugging('local_labtutor AI error: empty generatedcontent', DEBUG_DEVELOPER);
             throw new \moodle_exception('aifailed', 'local_labtutor');
         }
+        $event = \local_labtutor\event\hint_requested::create([
+            'context' => $context,
+            'userid' => (int) $USER->id,
+            'other' => [
+                'kind' => $params['kind'],
+                'level' => max(1, min(tutor::MAX_LEVEL, $params['level'])),
+                'source' => 'ai',
+                'followup' => trim($params['question']) !== '',
+            ],
+        ]);
+        $event->trigger();
         return ['text' => $cyrillic ? cyrillic::from_latin($text, $params['work']) : $text];
     }
 

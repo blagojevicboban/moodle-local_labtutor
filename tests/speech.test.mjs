@@ -25,9 +25,19 @@ import {test} from 'node:test';
 
 // The AMD source is an ES module in a .js file without a package.json, so it is loaded as a data URL.
 const source = readFileSync(new URL('../amd/src/speech.js', import.meta.url));
-const {pickVoice, plainText, speakable, toLatin} = await import(`data:text/javascript;base64,${source.toString('base64')}`);
+const {inlineSegments, pickVoice, plainText, speakable, toLatin} =
+    await import(`data:text/javascript;base64,${source.toString('base64')}`);
 
-const words = {'say_eq': 'jednako', 'say_ge': 'veće ili jednako', 'say_le': 'manje ili jednako', 'say_ne': 'nije jednako'};
+const words = {
+    'say_and': 'i',
+    'say_dec': 'minus minus',
+    'say_eq': 'jednako',
+    'say_ge': 'veće ili jednako',
+    'say_inc': 'plus plus',
+    'say_le': 'manje ili jednako',
+    'say_ne': 'nije jednako',
+    'say_or': 'ili',
+};
 const voice = (name, lang) => ({name, lang});
 const en = voice('Zira', 'en-US');
 const hr = voice('Matej', 'hr-HR');
@@ -51,13 +61,15 @@ test('no voice for the language, and no fallback for other languages', () => {
     assert.equal(pickVoice([sr, hr], 'mk'), null);
 });
 
-test('comparison operators are read in words', () => {
+test('comparison, logical and step operators are read in words', () => {
     assert.equal(speakable('Uslov i <= n, a==b.', words, 'sr_lt', 'sr-RS'), 'Uslov i manje ili jednako n, a jednako b.');
     assert.equal(speakable('x≥0 i y !== 1', words, 'sr_lt', 'sr-RS'), 'x veće ili jednako 0 i y nije jednako 1');
+    assert.equal(speakable('a && b || c', words, 'sr_lt', 'sr-RS'), 'a i b ili c');
+    assert.equal(speakable('Povećaj i++ ili smanji j--.', words, 'sr_lt', 'sr-RS'), 'Povećaj i plus plus ili smanji j minus minus.');
 });
 
 test('other code stays as it is', () => {
-    for (const text of ['x => x + 1', 'a >>= 1', 'n = 5', 'vector<int> v', 'a <=> b', 'Bravo!']) {
+    for (const text of ['x => x + 1', 'a >>= 1', 'n = 5', 'vector<int> v', 'a <=> b', 'a - b', '---', 'Bravo!']) {
         assert.equal(speakable(text, words, 'sr_lt', 'sr-RS'), text);
     }
 });
@@ -78,4 +90,20 @@ test('plainText strips Markdown while keeping code operators intact', () => {
     for (const text of ['a**2 + b**2 == c**2', '2**3**4', 'metoda __init__ i __name__', 'f(**a) i g(**b)']) {
         assert.equal(plainText(text), text);
     }
+});
+
+test('inlineSegments splits single-backtick code while cleaning block Markdown', () => {
+    assert.deepEqual(inlineSegments('Dodajte `override` u klasi `Ucenik`.'), [
+        {code: false, text: 'Dodajte '},
+        {code: true, text: 'override'},
+        {code: false, text: ' u klasi '},
+        {code: true, text: 'Ucenik'},
+        {code: false, text: '.'},
+    ]);
+    assert.deepEqual(inlineSegments('Proveri **uslov** `i <= n`.'), [
+        {code: false, text: 'Proveri uslov '},
+        {code: true, text: 'i <= n'},
+        {code: false, text: '.'},
+    ]);
+    assert.deepEqual(inlineSegments('Bez koda'), [{code: false, text: 'Bez koda'}]);
 });

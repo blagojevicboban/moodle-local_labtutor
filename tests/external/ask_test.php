@@ -382,12 +382,24 @@ final class ask_test extends \advanced_testcase {
         \core\di::set(\core_ai\manager::class, $manager);
         $SESSION->forcelang = 'sr_cr';
 
+        $sink = $this->redirectEvents();
         try {
             $result = ask::execute($context->id, 'codelab', 1, 'C#', '', 'class Ucenik {}', '', 0, 'Шта је љубав?');
             $this->assertSame('Класа Ucenik нема override.', $result['text']);
             $this->assertStringContainsString('(Latin script)', $captured);
             $this->assertStringContainsString('Šta je ljubav?', $captured);
+            $events = array_values(array_filter(
+                $sink->get_events(),
+                fn($e) => $e instanceof \local_labtutor\event\hint_requested
+            ));
+            $this->assertCount(1, $events);
+            $this->assertSame('codelab', $events[0]->other['kind']);
+            $this->assertSame(1, $events[0]->other['level']);
+            $this->assertSame('ai', $events[0]->other['source']);
+            $this->assertTrue($events[0]->other['followup']);
+            $this->assertStringNotContainsString('Ucenik', $events[0]->get_description());
         } finally {
+            $sink->close();
             unset($SESSION->forcelang);
             \core\di::reset_container();
         }

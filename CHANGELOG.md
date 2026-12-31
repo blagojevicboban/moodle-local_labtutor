@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.0 – 2026-12-31 (alpha)
+
+- Visual & UX redesign: one-click left/right dock toggle (`localStorage`) so the tutor never covers the code pane,
+  mobile bottom-sheet layout, header mode badge (`AI` / `Rules` / `Paused`), 3-step level progress indicator, New
+  conversation button, styled Listen pill with speaker icon and reading speed toggle (`1x` / `1.15x` / `0.85x`), and
+  expressive Tesla SVG states (spark and smile) with `.theme-dark` support.
+- Inline code & Serbian Cyrillic accuracy: single-backtick code expressions are now allowed in the prompt, safely
+  rendered as styled `<code>` elements (without `innerHTML`), preserved in Latin script on `sr_cr` sites, and stripped
+  before speech synthesis. Expanded Serbian programming terminology (`TERMS`) and clearer level 3 guidance.
+- Classroom resilience & speech: slow-AI fallback button ("Use rules instead" after 8 s) and automatic 25 s timeout
+  to rule-based hints; speech synthesis error handler; spoken operators extended with `&&`, `||`, `++` and `--`.
+- Multi-exercise & accessibility: `IntersectionObserver` follows the visible exercise on multi-lab pages, shared
+  `fullscreenchange`/`voiceschanged` listeners with cleanup, focus management on panel open, and `aria-busy` while
+  thinking.
+- Administration, events & extensibility: live AI provider status panel in `settings.php`, `\local_labtutor\event\hint_requested`
+  event (metadata only, never code or text), fast early exit in `open_quiz_name()`, Moodle 4.5+ hook
+  `\local_labtutor\hook\question_hints_allowed` for quiz question opt-in, contextual `chips` / `runFirst` options in
+  `mount()`, and lab kinds/keywords ready for DBLab, ElectroLab, LogicLab, ShellLab, NetLab, CyberLab and WebLab.
+- Translations: all 15 shipped languages now have complete 73/73 string parity (including speech, UI, status and event
+  strings).
+
 ## 0.5.2 – 2026-12-31 (alpha)
 
 - Serbian Cyrillic (`sr_cr`): the AI answers in the Latin script and the server converts the answer to Cyrillic. Before, a

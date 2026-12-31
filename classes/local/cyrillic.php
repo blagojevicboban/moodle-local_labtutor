@@ -35,13 +35,17 @@ class cyrillic {
         'v' => 'в', 'z' => 'з', 'ž' => 'ж',
     ];
 
-    /** Words of the programming languages and of the compilers, which are no Serbian words. */
-    const KEYWORDS = ['abstract', 'base', 'bool', 'boolean', 'break', 'case', 'catch', 'char', 'cin', 'class', 'compiler',
-        'const', 'continue', 'cout', 'def', 'default', 'delete', 'dict', 'double', 'elif', 'else', 'endl', 'enum', 'error',
-        'false', 'finally', 'float', 'for', 'foreach', 'from', 'get', 'if', 'import', 'include', 'input', 'insert', 'int',
-        'interface', 'internal', 'lambda', 'len', 'long', 'main', 'namespace', 'new', 'null', 'override', 'print', 'printf',
-        'private', 'protected', 'public', 'range', 'return', 'scanf', 'sealed', 'select', 'set', 'static', 'std', 'string',
-        'struct', 'super', 'throw', 'true', 'tuple', 'update', 'using', 'var', 'virtual', 'void', 'warning', 'where', 'while'];
+    /** Words of the programming languages, SQL, shell and web tools, which are no Serbian words. */
+    const KEYWORDS = ['abstract', 'async', 'await', 'base', 'bool', 'boolean', 'break', 'case', 'catch', 'char', 'chmod',
+        'cin', 'class', 'commit', 'compiler', 'const', 'continue', 'cout', 'create', 'def', 'default', 'delete', 'dict',
+        'distinct', 'div', 'double', 'drop', 'echo', 'elif', 'else', 'endl', 'enum', 'error', 'export', 'false', 'fetch',
+        'finally', 'flex', 'float', 'for', 'foreach', 'from', 'function', 'get', 'grep', 'group', 'having', 'html', 'if',
+        'import', 'include', 'inner', 'input', 'insert', 'int', 'interface', 'internal', 'join', 'lambda', 'left', 'len',
+        'let', 'limit', 'long', 'main', 'margin', 'namespace', 'nand', 'new', 'nor', 'null', 'order', 'outer', 'override',
+        'padding', 'pipe', 'print', 'printf', 'private', 'protected', 'public', 'range', 'return', 'right', 'rollback',
+        'scanf', 'script', 'sealed', 'sed', 'select', 'set', 'span', 'static', 'std', 'string', 'struct', 'style', 'sudo',
+        'super', 'table', 'throw', 'true', 'tuple', 'union', 'update', 'using', 'values', 'var', 'virtual', 'void',
+        'warning', 'where', 'while', 'xor'];
 
     /** Common Serbian words that can also be names in a program: in a sentence they are Serbian. */
     const WORDS = ['a', 'i', 'k', 'o', 's', 'u', 'ako', 'da', 'do', 'ili', 'je', 'na', 'ne', 'od', 'on', 'po', 'sa', 'se',

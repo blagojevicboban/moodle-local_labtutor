@@ -56,6 +56,7 @@ final class tutor_test extends \advanced_testcase {
         $prompt = fn(string $language) => tutor::prompt('codelab', 1, 'C#', '', 'int x;', '', $language);
         $latin = $prompt('Serbian (Latin script)');
         $this->assertStringContainsString('override = nadjačati', $latin);
+        $this->assertStringContainsString('constructor = konstruktor', $latin);
         $this->assertStringNotContainsString('надјачати', $latin);
         $this->assertStringNotContainsString('Use these words', $prompt('English'));
         // The terms are an instruction, so they stand before the data of the student.
@@ -337,5 +338,60 @@ final class tutor_test extends \advanced_testcase {
         $this->assertSame('core_ai', $items[0]->get_name());
         $this->assertTrue(get_string_manager()->string_exists($items[0]->get_summary(), 'local_labtutor'));
         $this->assertTrue((new \core_privacy\manager())->component_is_compliant('local_labtutor'));
+    }
+
+    /**
+     * The question_hints_allowed hook defaults to false and lets a quiz question opt in via hook dispatch.
+     *
+     * @covers \local_labtutor\hook\question_hints_allowed
+     */
+    public function test_question_hints_allowed_hook(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+        $this->resetAfterTest();
+
+        $course = $this->getDataGenerator()->create_course();
+        $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $quiz = $this->getDataGenerator()->create_module('quiz', [
+            'course' => $course->id,
+            'sumgrades' => 1,
+            'grade' => 10,
+        ]);
+        $quizctx = \context_module::instance($quiz->cmid);
+        $qgen = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $q = $qgen->create_question('shortanswer', null, ['category' => $qgen->create_question_category()->id]);
+        quiz_add_quiz_question($q->id, $quiz);
+        $this->setUser($user);
+        quiz_prepare_and_start_new_attempt(\mod_quiz\quiz_settings::create($quiz->id, $user->id), 1, null);
+
+        // Default: no hook listener allows hints.
+        $hook = new \local_labtutor\hook\question_hints_allowed($quizctx, (int) $q->id, (int) $user->id);
+        $this->assertFalse($hook->is_allowed());
+        $this->assertFalse(tutor::allowed_in_quiz($quizctx, (int) $q->id));
+
+        // When a listener allows this question, allowed_in_quiz returns true.
+        $manager = \core\di::get(\core\hook\manager::class);
+        $manager->phpunit_redirect_hook(
+            \local_labtutor\hook\question_hints_allowed::class,
+            static function (\local_labtutor\hook\question_hints_allowed $h) use ($q): void {
+                if ($h->questionid === (int) $q->id) {
+                    $h->allow();
+                }
+            }
+        );
+        try {
+            $this->assertTrue(tutor::allowed_in_quiz($quizctx, (int) $q->id));
+        } finally {
+            $manager->phpunit_stop_redirections();
+        }
+    }
+
+    /**
+     * New lab kinds (such as dblab) produce domain-specific prompts.
+     */
+    public function test_prompt_new_lab_kinds(): void {
+        $prompt = tutor::prompt('dblab', 1, 'SQLite', 'List users', 'SELECT * FROM users;', 'no such table', 'English');
+        $this->assertStringContainsString('SQL and relational databases (SQLite)', $prompt);
+        $this->assertStringContainsString('SELECT * FROM users;', $prompt);
     }
 }
