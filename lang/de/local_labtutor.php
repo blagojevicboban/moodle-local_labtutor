@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'Die KI ist gerade mit anderen Lernenden beschäftigt. Hier ist ein regelbasierter Hinweis; fragen Sie in einer Minute erneut.';
 $string['aifailed'] = 'Die KI konnte gerade nicht antworten.';
 $string['aioff'] = 'Die KI-Hilfe ist hier nicht verfügbar.';
 $string['aipolicy'] = 'Akzeptieren Sie zuerst die KI-Richtlinie der Website.';
@@ -69,6 +70,8 @@ $string['morehelp'] = 'Mehr Hilfe';
 $string['name'] = 'Name des Tutors';
 $string['name_desc'] = 'Der Name, der auf der Schaltfläche und in der Sprechblase angezeigt wird.';
 $string['openquiz'] = 'KI-Hinweise sind pausiert, solange ein Testversuch ohne KI-Hinweise offen ist. Beenden Sie den Test „{$a}“, um die KI wieder zu nutzen; inzwischen gibt es regelbasierte Hinweise.';
+$string['parallel'] = 'Gleichzeitige KI-Anfragen';
+$string['parallel_desc'] = 'Wie viele KI-Anfragen aller Nutzer gleichzeitig laufen dürfen (0: unbegrenzt). Darüber erhalten Lernende sofort einen regelbasierten Hinweis, statt zu warten. Bei einem KI-Modell auf dem eigenen Server etwa 20 geteilt durch die Sekunden einer Antwort eintragen, zum Beispiel 5; bei einem Cloud-Anbieter 0 lassen.';
 $string['pluginname'] = 'Labortutor';
 $string['privacy:metadata:core_ai'] = 'Der Labortutor speichert selbst keine Daten. Wenn die KI der Website antwortet, werden Aufgabe und Arbeit an den KI-Anbieter gesendet und die Anfrage wird vom Moodle-KI-Subsystem protokolliert.';
 $string['runfirst'] = 'Führen Sie zuerst das Programm aus und fragen Sie mich dann noch einmal. Wenn ich sehe, was es ausgibt oder welchen Fehler es meldet, ist mein Hinweis genauer.';

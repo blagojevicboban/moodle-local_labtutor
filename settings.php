@@ -103,4 +103,11 @@ if ($hassiteconfig) {
         200,
         PARAM_INT
     ));
+    $settings->add(new admin_setting_configtext(
+        'local_labtutor/parallel',
+        get_string('parallel', 'local_labtutor'),
+        get_string('parallel_desc', 'local_labtutor'),
+        0,
+        PARAM_INT
+    ));
 }

@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'L\'IA è occupata con altri studenti. Ecco un suggerimento basato su regole; chiedi di nuovo tra un minuto.';
 $string['aifailed'] = 'L\'IA non ha potuto rispondere in questo momento.';
 $string['aioff'] = 'L\'aiuto IA non è disponibile qui.';
 $string['aipolicy'] = 'Accetta prima la politica IA del sito.';
@@ -69,6 +70,8 @@ $string['morehelp'] = 'Altro aiuto';
 $string['name'] = 'Nome del tutor';
 $string['name_desc'] = 'Il nome mostrato sul pulsante del tutor e nel fumetto.';
 $string['openquiz'] = 'I suggerimenti IA sono in pausa mentre hai un tentativo di quiz aperto senza suggerimenti IA. Termina il quiz «{$a}» per usare di nuovo l\'IA; nel frattempo ecco suggerimenti basati su regole.';
+$string['parallel'] = 'Richieste IA simultanee';
+$string['parallel_desc'] = 'Quante richieste IA di tutti gli utenti possono essere eseguite contemporaneamente (0: nessun limite). Oltre il limite lo studente riceve subito un suggerimento basato su regole invece di attendere. Con un modello di IA sul proprio server indicare circa 20 diviso i secondi di una risposta, per esempio 5; con un fornitore cloud lasciare 0.';
 $string['pluginname'] = 'Tutor di laboratorio';
 $string['privacy:metadata:core_ai'] = 'Il tutor di laboratorio non memorizza dati propri. Quando risponde l\'IA del sito, l\'esercizio e il lavoro dello studente vengono inviati al provider IA e la richiesta viene registrata dal sottosistema IA di Moodle.';
 $string['runfirst'] = 'Esegui prima il programma, poi chiedimi di nuovo. Quando vedo che cosa stampa o quale errore segnala, il mio suggerimento è più preciso.';

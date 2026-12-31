@@ -59,6 +59,15 @@ class hint_requested extends \core\event\base {
     }
 
     /**
+     * Nothing in the other data refers to a record, so there is nothing to map when logs are restored.
+     *
+     * @return bool
+     */
+    public static function get_other_mapping(): bool {
+        return false;
+    }
+
+    /**
      * Custom validation of event payload.
      */
     protected function validate_data(): void {

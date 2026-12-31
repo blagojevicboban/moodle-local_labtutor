@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'A IA está ocupada com outros alunos. Aqui está uma pista baseada em regras; pergunte de novo daqui a um minuto.';
 $string['aifailed'] = 'A IA não conseguiu responder neste momento.';
 $string['aioff'] = 'A ajuda por IA não está disponível aqui.';
 $string['aipolicy'] = 'Aceite primeiro a política de IA do site.';
@@ -69,6 +70,8 @@ $string['morehelp'] = 'Mais ajuda';
 $string['name'] = 'Nome do tutor';
 $string['name_desc'] = 'O nome mostrado no botão do tutor e no balão de fala.';
 $string['openquiz'] = 'As pistas de IA estão em pausa enquanto tiver uma tentativa de teste aberta sem pistas de IA. Termine o teste «{$a}» para voltar a usar a IA; entretanto, aqui estão pistas baseadas em regras.';
+$string['parallel'] = 'Pedidos de IA em simultâneo';
+$string['parallel_desc'] = 'Quantos pedidos de IA de todos os utilizadores podem decorrer ao mesmo tempo (0: sem limite). Acima do limite, o aluno recebe logo uma pista baseada em regras em vez de esperar. Com um modelo de IA no seu próprio servidor, indique cerca de 20 a dividir pelos segundos de uma resposta, por exemplo 5; com um fornecedor na nuvem, deixe 0.';
 $string['pluginname'] = 'Tutor de laboratório';
 $string['privacy:metadata:core_ai'] = 'O tutor de laboratório não guarda dados próprios. Quando a IA do site responde, o exercício e o trabalho do aluno são enviados ao fornecedor de IA e o pedido é registado pelo subsistema de IA do Moodle.';
 $string['runfirst'] = 'Execute primeiro o programa e depois pergunte-me de novo. Quando vejo o que ele mostra ou que erro indica, a minha pista é mais precisa.';
@@ -92,7 +95,7 @@ $string['status_coursehint'] = 'Configure provedores em <a href="{$a}">Administr
 $string['status_off'] = 'O tutor está desativado.';
 $string['status_rules'] = 'Ativo apenas no modo de regras (nenhum provedor de IA de geração de texto ativado ou IA desativada).';
 $string['stoplisten'] = 'Parar';
-$string['timeout'] = 'A IA está demorando muito. Alternando para dicas baseadas em regras.';
+$string['timeout'] = 'A IA está a demorar demasiado. A mudar para pistas baseadas em regras.';
 $string['typing'] = 'A pensar';
 $string['useai'] = 'Usar a IA do site';
 $string['useai_desc'] = 'Com um fornecedor de IA do site (Administração do site, Geral, IA), o tutor responde às perguntas do aluno sobre o trabalho. Sem ele ou quando desativado, dá apenas pistas baseadas em regras.';

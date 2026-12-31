@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'L\'IA est occupée avec d\'autres élèves. Voici un indice basé sur des règles ; redemandez dans une minute.';
 $string['aifailed'] = 'L\'IA n\'a pas pu répondre pour le moment.';
 $string['aioff'] = 'L\'aide par IA n\'est pas disponible ici.';
 $string['aipolicy'] = 'Acceptez d\'abord la politique d\'IA du site.';
@@ -69,6 +70,8 @@ $string['morehelp'] = 'Plus d\'aide';
 $string['name'] = 'Nom du tuteur';
 $string['name_desc'] = 'Le nom affiché sur le bouton du tuteur et dans la bulle.';
 $string['openquiz'] = 'Les indices IA sont en pause tant qu\'une tentative de test sans indices IA est ouverte. Terminez le test « {$a} » pour réutiliser l\'IA ; en attendant, voici des indices basés sur des règles.';
+$string['parallel'] = 'Requêtes IA simultanées';
+$string['parallel_desc'] = 'Nombre de requêtes IA de tous les utilisateurs pouvant s\'exécuter en même temps (0 : sans limite). Au-delà, l\'élève reçoit aussitôt un indice basé sur des règles au lieu d\'attendre. Avec un modèle d\'IA sur votre propre serveur, indiquez environ 20 divisé par la durée d\'une réponse en secondes, par exemple 5 ; avec un fournisseur dans le cloud, laissez 0.';
 $string['pluginname'] = 'Tuteur de laboratoire';
 $string['privacy:metadata:core_ai'] = 'Le tuteur de laboratoire ne stocke aucune donnée lui-même. Lorsque l\'IA du site répond, l\'exercice et le travail de l\'étudiant sont envoyés au fournisseur d\'IA et la requête est enregistrée par le sous-système IA de Moodle.';
 $string['runfirst'] = 'Exécutez d\'abord le programme, puis redemandez-moi. Quand je vois ce qu\'il affiche ou quelle erreur il signale, mon indice est plus précis.';

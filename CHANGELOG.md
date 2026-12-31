@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.1 – 2026-12-31 (beta)
+
+- New setting "AI requests at the same time": above it a student gets a hint from rules at once instead of waiting for a busy
+  AI. Measured with 30 students and a model that answers one request in 2 seconds: without a limit 16 of 30 waited 25 s
+  in vain, and their abandoned requests still kept the model busy.
+- Hints: when the lab reports an error, every level is about that error, and a question of the student ("Explain the error")
+  is answered first. Before, a level 1 hint could ask what to test next although the program had an error.
+- While the AI answers, other pages and requests of the student no longer wait: the session is released before the request.
+- Pages with several exercises: the tutor follows the exercise that fills most of the window, also for tall exercises, and
+  stays with the exercise the student works in.
+- "New conversation" while a hint from rules is being prepared no longer puts the old hint in the new conversation.
+- The event `hint_requested` can be restored with the logs of a course.
+- Translations: the message about the open quiz is formal in Bosnian, Croatian, Czech, Slovak, Slovenian, Macedonian and
+  Spanish, and the texts about slow AI use the same words as the other texts.
+
 ## 0.6.0 – 2026-12-31 (alpha)
 
 - Visual & UX redesign: one-click left/right dock toggle (`localStorage`) so the tutor never covers the code pane,

@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'AI jest zajęta innymi uczniami. Oto podpowiedź oparta na regułach; zapytaj ponownie za minutę.';
 $string['aifailed'] = 'AI nie mogło teraz odpowiedzieć.';
 $string['aioff'] = 'Pomoc AI nie jest tutaj dostępna.';
 $string['aipolicy'] = 'Najpierw zaakceptuj politykę AI tej witryny.';
@@ -69,6 +70,8 @@ $string['morehelp'] = 'Więcej pomocy';
 $string['name'] = 'Imię tutora';
 $string['name_desc'] = 'Imię wyświetlane na przycisku tutora i w dymku.';
 $string['openquiz'] = 'Podpowiedzi AI są wstrzymane, dopóki masz otwarte podejście do quizu bez podpowiedzi AI. Zakończ quiz „{$a}”, aby ponownie korzystać z AI; w międzyczasie oto podpowiedzi oparte na regułach.';
+$string['parallel'] = 'Jednoczesne żądania AI';
+$string['parallel_desc'] = 'Ile żądań AI wszystkich użytkowników może działać jednocześnie (0: bez limitu). Powyżej limitu uczeń od razu otrzymuje podpowiedź opartą na regułach, zamiast czekać. Dla modelu AI na własnym serwerze podaj około 20 podzielone przez liczbę sekund jednej odpowiedzi, na przykład 5; dla dostawcy w chmurze pozostaw 0.';
 $string['pluginname'] = 'Tutor laboratorium';
 $string['privacy:metadata:core_ai'] = 'Tutor laboratorium sam nie przechowuje żadnych danych. Gdy odpowiada AI witryny, treść zadania i praca ucznia są wysyłane do dostawcy AI, a zapytanie rejestruje podsystem AI Moodle.';
 $string['runfirst'] = 'Najpierw uruchom program, a potem zapytaj mnie ponownie. Gdy widzę, co wypisuje lub jaki błąd zgłasza, podpowiedź jest dokładniejsza.';
@@ -92,7 +95,7 @@ $string['status_coursehint'] = 'Skonfiguruj dostawców w <a href="{$a}">Administ
 $string['status_off'] = 'Tutor jest wyłączony.';
 $string['status_rules'] = 'Aktywny tylko w trybie reguł (brak włączonego dostawcy AI generowania tekstu lub AI jest wyłączona).';
 $string['stoplisten'] = 'Zatrzymaj';
-$string['timeout'] = 'AI odpowiada zbyt długo. Przełączanie na wskazówki oparte na regułach.';
+$string['timeout'] = 'AI odpowiada zbyt długo. Przełączam na podpowiedzi oparte na regułach.';
 $string['typing'] = 'Myśli';
 $string['useai'] = 'Użyj AI witryny';
 $string['useai_desc'] = 'Z dostawcą AI witryny (Administracja witryny, Ogólne, AI) tutor odpowiada na pytania o pracę ucznia. Bez niego lub po wyłączeniu daje tylko podpowiedzi oparte na regułach.';

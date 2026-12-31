@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'AI je zaneprázdnená inými študentmi. Tu je nápoveda podľa pravidiel; opýtajte sa znova o minútu.';
 $string['aifailed'] = 'Umelá inteligencia teraz nemohla odpovedať.';
 $string['aioff'] = 'Pomoc umelej inteligencie tu nie je dostupná.';
 $string['aipolicy'] = 'Najprv prijmite zásady používania AI tohto webu.';
@@ -68,7 +69,9 @@ $string['mode_rules'] = 'Pravidlá';
 $string['morehelp'] = 'Viac pomoci';
 $string['name'] = 'Meno tútora';
 $string['name_desc'] = 'Meno zobrazené na tlačidle tútora a v bubline.';
-$string['openquiz'] = 'Nápovedy AI sú pozastavené, kým máš rozpracovaný test bez nápoved AI. Dokonči test „{$a}“, aby AI znova fungovala; medzitým sú tu nápovedy podľa pravidiel.';
+$string['openquiz'] = 'Nápovedy AI sú pozastavené, kým máte rozpracovaný test bez nápoved AI. Dokončite test „{$a}“, aby AI znova fungovala; medzitým sú tu nápovedy podľa pravidiel.';
+$string['parallel'] = 'Súčasné požiadavky na AI';
+$string['parallel_desc'] = 'Koľko požiadaviek všetkých používateľov na AI môže bežať súčasne (0: bez obmedzenia). Nad limitom dostane študent ihneď nápovedu podľa pravidiel a nemusí čakať. Pre model AI na vlastnom serveri zadajte približne 20 delené počtom sekúnd jednej odpovede, napríklad 5; pri cloudovom poskytovateľovi ponechajte 0.';
 $string['pluginname'] = 'Laboratórny tútor';
 $string['privacy:metadata:core_ai'] = 'Laboratórny tútor sám neukladá žiadne údaje. Pri odpovedi pomocou AI webu sa zadanie a práca študenta odosielajú poskytovateľovi AI a požiadavku zaznamenáva AI subsystém Moodlu.';
 $string['runfirst'] = 'Najprv spustite program a potom sa ma opýtajte znova. Keď vidím, čo vypisuje alebo akú chybu hlási, je nápoveda presnejšia.';

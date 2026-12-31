@@ -104,7 +104,17 @@ class ask extends external_api {
         if (trim($params['work']) === '') {
             throw new \moodle_exception('emptywork', 'local_labtutor');
         }
-        $reservation = tutor::reserve_requests((int) $USER->id, tutor::course_id($context));
+        // More requests than the AI can answer in time only make everybody wait: the browser shows a hint from rules.
+        $running = tutor::begin_request();
+        if ($running === null) {
+            throw new \moodle_exception('aibusy', 'local_labtutor');
+        }
+        try {
+            $reservation = tutor::reserve_requests((int) $USER->id, tutor::course_id($context));
+        } catch (\moodle_exception $e) {
+            tutor::end_request($running);
+            throw $e;
+        }
         $task = tutor::in_quiz($context) ? tutor::question_task($params['questionid']) : $params['task'];
         // The international name of the language of the user. The AI writes Serbian in the Latin script, also for sr_cr.
         $cyrillic = current_language() === 'sr_cr';
@@ -125,12 +135,16 @@ class ask extends external_api {
                 $cyrillic ? cyrillic::to_latin($params['history']) : $params['history']
             ),
         );
+        // The AI can take long: other pages and requests of the student must not wait for the session.
+        \core\session\manager::write_close();
         try {
             $response = \core\di::get(\core_ai\manager::class)->process_action($action);
         } catch (\Throwable $e) {
             tutor::release_requests($reservation);
             debugging('local_labtutor AI error: ' . $e->getMessage(), DEBUG_DEVELOPER);
             throw new \moodle_exception('aifailed', 'local_labtutor');
+        } finally {
+            tutor::end_request($running);
         }
         if (!$response->get_success()) {
             tutor::release_requests($reservation);

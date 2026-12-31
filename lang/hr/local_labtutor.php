@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'Umjetna inteligencija zauzeta je drugim učenicima. Evo nagovještaja po pravilima; pitajte ponovno za minutu.';
 $string['aifailed'] = 'Umjetna inteligencija trenutno nije mogla odgovoriti.';
 $string['aioff'] = 'AI pomoć ovdje nije dostupna.';
 $string['aipolicy'] = 'Prvo prihvatite politiku umjetne inteligencije web-mjesta.';
@@ -68,7 +69,9 @@ $string['mode_rules'] = 'Pravila';
 $string['morehelp'] = 'Više pomoći';
 $string['name'] = 'Ime tutora';
 $string['name_desc'] = 'Ime koje se prikazuje na gumbu tutora i u oblačiću.';
-$string['openquiz'] = 'AI nagovještaji su pauzirani dok imaš otvoren pokušaj testa bez AI nagovještaja. Završi test „{$a}“ kako bi ponovno koristio AI; u međuvremenu evo nagovještaja po pravilima.';
+$string['openquiz'] = 'AI nagovještaji su pauzirani dok imate otvoren pokušaj testa bez AI nagovještaja. Završite test „{$a}“ kako biste ponovno koristili AI; u međuvremenu evo nagovještaja po pravilima.';
+$string['parallel'] = 'Istovremeni AI zahtjevi';
+$string['parallel_desc'] = 'Koliko AI zahtjeva svih korisnika može raditi istovremeno (0: bez ograničenja). Iznad te granice učenik odmah dobiva nagovještaj po pravilima, umjesto da čeka. Za AI model na vlastitom poslužitelju unesite približno 20 podijeljeno brojem sekundi koliko traje jedan odgovor, na primjer 5; za pružatelja u oblaku ostavite 0.';
 $string['pluginname'] = 'Tutor laboratorija';
 $string['privacy:metadata:core_ai'] = 'Tutor laboratorija sam ne pohranjuje podatke. Kada odgovara umjetna inteligencija web-mjesta, zadatak i rad učenika šalju se pružatelju, a zahtjev bilježi AI podsustav Moodlea.';
 $string['runfirst'] = 'Prvo pokrenite program, pa me ponovno pitajte. Kad vidim što ispisuje ili koju pogrešku prijavljuje, nagovještaj je točniji.';
@@ -92,7 +95,7 @@ $string['status_coursehint'] = 'Podesite pružatelje u <a href="{$a}">Administra
 $string['status_off'] = 'Tutor je isključen.';
 $string['status_rules'] = 'Aktivan samo po pravilima (AI pružatelj za generiranje teksta nije uključen ili je AI isključen).';
 $string['stoplisten'] = 'Zaustavi';
-$string['timeout'] = 'Umjetnoj inteligenciji treba previše vremena. Prelazim na smjernice po pravilima.';
+$string['timeout'] = 'Umjetnoj inteligenciji treba previše vremena. Prelazim na nagovještaje po pravilima.';
 $string['typing'] = 'Razmišlja';
 $string['useai'] = 'Koristi umjetnu inteligenciju web-mjesta';
 $string['useai_desc'] = 'Uz AI pružatelja web-mjesta (Administracija web-mjesta, Općenito, AI) tutor odgovara na pitanja učenika o radu. Bez njega ili kada je isključeno, tutor daje nagovještaje samo po pravilima.';

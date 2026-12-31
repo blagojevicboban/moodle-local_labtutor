@@ -41,7 +41,7 @@ class cyrillic {
         'distinct', 'div', 'double', 'drop', 'echo', 'elif', 'else', 'endl', 'enum', 'error', 'export', 'false', 'fetch',
         'finally', 'flex', 'float', 'for', 'foreach', 'from', 'function', 'get', 'grep', 'group', 'having', 'html', 'if',
         'import', 'include', 'inner', 'input', 'insert', 'int', 'interface', 'internal', 'join', 'lambda', 'left', 'len',
-        'let', 'limit', 'long', 'main', 'margin', 'namespace', 'nand', 'new', 'nor', 'null', 'order', 'outer', 'override',
+        'long', 'main', 'margin', 'namespace', 'nand', 'new', 'nor', 'null', 'order', 'outer', 'override',
         'padding', 'pipe', 'print', 'printf', 'private', 'protected', 'public', 'range', 'return', 'right', 'rollback',
         'scanf', 'script', 'sealed', 'sed', 'select', 'set', 'span', 'static', 'std', 'string', 'struct', 'style', 'sudo',
         'super', 'table', 'throw', 'true', 'tuple', 'union', 'update', 'using', 'values', 'var', 'virtual', 'void',

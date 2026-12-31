@@ -49,7 +49,7 @@ const KEYS = [
 ];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
-const RULES_AFTER = ['aioff', 'aifailed'];
+const RULES_AFTER = ['aibusy', 'aioff', 'aifailed'];
 
 /** Kinds of lab where the student runs the work: without the messages of a run the AI only guesses. */
 const RUN_KINDS = ['codelab', 'dblab'];
@@ -121,6 +121,23 @@ const bindVoices = () => {
 };
 
 /**
+ * Bring forward the tutor of the exercise that fills most of the window. The exercise the student works in keeps its
+ * tutor while it is visible.
+ */
+const activateVisible = () => {
+    pruneMounted();
+    if (mounted.length <= 1 || mounted.some((m) => m.isOpen())) {
+        return;
+    }
+    const visible = mounted.filter((m) => m.visibleHeight > 0);
+    if (!visible.length) {
+        return;
+    }
+    activate(visible.find((m) => m.host.contains(document.activeElement))
+        || visible.reduce((best, m) => (m.visibleHeight > best.visibleHeight ? m : best)));
+};
+
+/**
  * Observe lab hosts on multi-exercise pages so scrolling brings the visible exercise's tutor forward.
  *
  * @param {HTMLElement} host
@@ -131,19 +148,15 @@ const observeHost = (host) => {
     }
     if (!observer) {
         observer = new window.IntersectionObserver((entries) => {
-            if (mounted.length <= 1 || mounted.some((m) => m.isOpen())) {
-                return;
-            }
-            const visible = entries.filter((e) => e.isIntersecting)
-                .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-            if (!visible.length) {
-                return;
-            }
-            const match = mounted.find((m) => m.host === visible[0].target);
-            if (match) {
-                activate(match);
-            }
-        }, {threshold: [0.35, 0.7]});
+            // Only the hosts that crossed a threshold are reported, so the state of all of them is kept.
+            entries.forEach((e) => {
+                const match = mounted.find((m) => m.host === e.target);
+                if (match) {
+                    match.visibleHeight = e.isIntersecting ? e.intersectionRect.height : 0;
+                }
+            });
+            activateVisible();
+        }, {threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]});
     }
     observer.observe(host);
 };
@@ -517,6 +530,7 @@ export const mount = async(host, {
     const entry = {
         host,
         wrapper,
+        visibleHeight: 0,
         setOpen,
         isOpen: () => !panel.hidden,
         applySide,
@@ -581,6 +595,7 @@ export const mount = async(host, {
             window.speechSynthesis.speak(utterance);
         });
         msg.append(button);
+        bubble.scrollTop = bubble.scrollHeight;
     };
 
     const formatHistory = () => history.map((t) => `Student: ${t.q}\nTutor: ${t.a}`).join('\n');
@@ -620,8 +635,10 @@ export const mount = async(host, {
      *
      * @param {HTMLElement} typingEl
      * @param {string} [notice] optional notice shown before the rule-based hint
+     * @returns {Promise<boolean>} false when the student started a new conversation meanwhile
      */
     const fromRules = async(typingEl, notice = '') => {
+        const token = requestToken;
         let extra = null;
         try {
             extra = explain ? await explain() : null;
@@ -629,6 +646,9 @@ export const mount = async(host, {
             extra = null;
         }
         typingEl.remove();
+        if (token !== requestToken) {
+            return false;
+        }
         if (notice) {
             appendMessage(bubble, 'tutor', notice);
         } else if (openquizText && !openquizShown) {
@@ -642,6 +662,7 @@ export const mount = async(host, {
         setMode(openquizText ? 'paused' : 'rules');
         showInteractiveAi(false);
         setState(openquizText || notice ? 'warn' : 'hint');
+        return true;
     };
 
     const fromAi = async(work, question, typingEl, token) => {
@@ -706,7 +727,7 @@ export const mount = async(host, {
             rollbackLevel(question);
             return true;
         }
-        await fromRules(typingEl);
+        await fromRules(typingEl, e.errorcode === 'aibusy' ? e.message : '');
         return false;
     };
 
@@ -768,7 +789,9 @@ export const mount = async(host, {
     const switchToRules = async(typingEl, notice = '') => {
         requestToken += 1;
         clearTimers();
-        await fromRules(typingEl, notice);
+        if (!await fromRules(typingEl, notice)) {
+            return;
+        }
         await updateLevelBadge();
         moreButton.hidden = level >= MAX_LEVEL;
         finishBusy();

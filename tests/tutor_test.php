@@ -387,6 +387,20 @@ final class tutor_test extends \advanced_testcase {
     }
 
     /**
+     * With messages of the lab the hint is about the reported error, and a question is answered first.
+     */
+    public function test_prompt_error_and_question(): void {
+        $plain = tutor::prompt('codelab', 1, 'C#', '', 'int x;', '', 'English');
+        $this->assertStringNotContainsString('the first one reported', $plain);
+        $this->assertStringNotContainsString('Answer <student_question> first', $plain);
+        $prompt = tutor::prompt('codelab', 1, 'C#', '', 'int x;', 'error CS0533', 'English', 'Explain the error');
+        $this->assertStringContainsString('the first one reported', $prompt);
+        $this->assertStringContainsString('Answer <student_question> first', $prompt);
+        // Instructions stand before the data of the student.
+        $this->assertLessThan(strpos($prompt, "\n<student_work>\n"), strpos($prompt, 'Answer <student_question> first'));
+    }
+
+    /**
      * New lab kinds (such as dblab) produce domain-specific prompts.
      */
     public function test_prompt_new_lab_kinds(): void {

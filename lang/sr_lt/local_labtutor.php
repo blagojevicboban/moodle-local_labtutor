@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'Veštačka inteligencija je zauzeta drugim učenicima. Evo nagoveštaja po pravilima; pitajte ponovo za minut.';
 $string['aifailed'] = 'Veštačka inteligencija trenutno nije mogla da odgovori.';
 $string['aioff'] = 'Pomoć veštačke inteligencije nije dostupna ovde.';
 $string['aipolicy'] = 'Prvo prihvatite politiku veštačke inteligencije sajta.';
@@ -69,6 +70,8 @@ $string['morehelp'] = 'Više pomoći';
 $string['name'] = 'Ime tutora';
 $string['name_desc'] = 'Ime koje se vidi na dugmetu tutora i u oblačiću.';
 $string['openquiz'] = 'AI nagoveštaji su pauzirani dok imate otvoren pokušaj kviza bez AI nagoveštaja. Završite kviz „{$a}“ da bi ponovo koristili AI; u međuvremenu evo nagoveštaja po pravilima.';
+$string['parallel'] = 'Istovremeni AI zahtevi';
+$string['parallel_desc'] = 'Koliko AI zahteva svih korisnika može da radi u isto vreme (0: bez ograničenja). Preko te granice učenik odmah dobija nagoveštaj po pravilima, umesto da čeka. Za AI model na sopstvenom serveru unesite približno 20 podeljeno brojem sekundi koliko traje jedan odgovor, na primer 5; za provajdera u oblaku ostavite 0.';
 $string['pluginname'] = 'Tutor laboratorije';
 $string['privacy:metadata:core_ai'] = 'Tutor laboratorije sam ne čuva podatke. Kada odgovara veštačka inteligencija sajta, zadatak i rad učenika šalju se provajderu, a zahtev beleži AI podsistem Moodle-a.';
 $string['runfirst'] = 'Prvo pokrenite program, pa me ponovo pitajte. Kada vidim šta ispisuje ili koju grešku prijavljuje, nagoveštaj je tačniji.';

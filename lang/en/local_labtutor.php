@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'The AI is busy with other students. Here is a hint from rules; ask again in a minute.';
 $string['aifailed'] = 'The AI could not answer right now.';
 $string['aioff'] = 'The AI help is not available here.';
 $string['aipolicy'] = 'Accept the AI policy of the site first.';
@@ -69,6 +70,8 @@ $string['morehelp'] = 'More help';
 $string['name'] = 'Name of the tutor';
 $string['name_desc'] = 'The name shown on the tutor\'s button and in the speech bubble.';
 $string['openquiz'] = 'AI hints are paused while you have an open quiz attempt without AI hints. Finish the quiz "{$a}" to use AI again; meanwhile, here are hints from rules.';
+$string['parallel'] = 'AI requests at the same time';
+$string['parallel_desc'] = 'How many AI requests of all users can run at the same time (0: no limit). Above the limit the student gets a hint from rules at once instead of waiting. With an AI model on your own server set it to about 20 divided by the seconds that one answer takes, for example 5; with a cloud provider leave 0.';
 $string['pluginname'] = 'Lab tutor';
 $string['privacy:metadata:core_ai'] = 'The lab tutor stores no data itself. When the AI of the site answers, the exercise and the work of the student are sent to the AI provider, and the request is recorded by the AI subsystem of Moodle.';
 $string['runfirst'] = 'Run the program first, then ask me again. When I see what it prints or which error it reports, my hint is more accurate.';

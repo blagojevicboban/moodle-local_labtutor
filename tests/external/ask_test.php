@@ -394,6 +394,7 @@ final class ask_test extends \advanced_testcase {
             ));
             $this->assertCount(1, $events);
             $this->assertSame('codelab', $events[0]->other['kind']);
+            $this->assertFalse($events[0]::get_other_mapping());
             $this->assertSame(1, $events[0]->other['level']);
             $this->assertSame('ai', $events[0]->other['source']);
             $this->assertTrue($events[0]->other['followup']);
@@ -403,5 +404,43 @@ final class ask_test extends \advanced_testcase {
             unset($SESSION->forcelang);
             \core\di::reset_container();
         }
+    }
+
+    /**
+     * With as many running AI requests as the setting allows the next one is refused and does not count for the student.
+     */
+    public function test_ask_busy(): void {
+        $this->resetAfterTest();
+        [$context, $user] = $this->setup_student();
+        set_config('enabled', 1, 'local_labtutor');
+        set_config('useai', 1, 'local_labtutor');
+        set_config('limit', 1, 'local_labtutor');
+        set_config('parallel', 1, 'local_labtutor');
+        $this->stub_ai_available();
+        \core_ai\manager::user_policy_accepted((int) $user->id, $context->id);
+        $running = \local_labtutor\local\tutor::begin_request();
+        $this->assertNotNull($running);
+
+        try {
+            ask::execute($context->id, 'algorithm', 1, '', '', 'READ a', '');
+            $this->fail('Expected moodle_exception for aibusy');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('aibusy', $e->errorcode);
+        } finally {
+            \core\di::reset_container();
+        }
+        \local_labtutor\local\tutor::end_request($running);
+        // A request over the limit of the student leaves no running request behind.
+        $this->assertTrue(\local_labtutor\local\tutor::take_request((int) $user->id));
+        $this->stub_ai_available();
+        try {
+            ask::execute($context->id, 'algorithm', 1, '', '', 'READ a', '');
+            $this->fail('Expected moodle_exception for limitreached');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('limitreached', $e->errorcode);
+        } finally {
+            \core\di::reset_container();
+        }
+        $this->assertNotNull(\local_labtutor\local\tutor::begin_request());
     }
 }

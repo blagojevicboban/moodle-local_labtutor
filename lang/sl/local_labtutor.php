@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aibusy'] = 'UI je zasedena z drugimi učenci. Tukaj je namig po pravilih; vprašajte znova čez minuto.';
 $string['aifailed'] = 'Umetna inteligenca trenutno ni mogla odgovoriti.';
 $string['aioff'] = 'Pomoč umetne inteligence tukaj ni na voljo.';
 $string['aipolicy'] = 'Najprej sprejmite pravilnik o umetni inteligenci spletnega mesta.';
@@ -68,7 +69,9 @@ $string['mode_rules'] = 'Pravila';
 $string['morehelp'] = 'Več pomoči';
 $string['name'] = 'Ime tutorja';
 $string['name_desc'] = 'Ime, prikazano na gumbu tutorja in v oblačku.';
-$string['openquiz'] = 'Namigi UI so začasno ustavljeni, dokler imaš odprt poskus kviza brez namigov UI. Zaključi kviz „{$a}“ za ponovno uporabo UI; medtem so tu namigi po pravilih.';
+$string['openquiz'] = 'Namigi UI so začasno ustavljeni, dokler imate odprt poskus kviza brez namigov UI. Zaključite kviz „{$a}“ za ponovno uporabo UI; medtem so tu namigi po pravilih.';
+$string['parallel'] = 'Sočasne zahteve UI';
+$string['parallel_desc'] = 'Koliko zahtev UI vseh uporabnikov lahko teče hkrati (0: brez omejitve). Nad omejitvijo učenec takoj dobi namig po pravilih, namesto da čaka. Za model UI na lastnem strežniku vnesite približno 20, deljeno s številom sekund enega odgovora, na primer 5; pri ponudniku v oblaku pustite 0.';
 $string['pluginname'] = 'Laboratorijski tutor';
 $string['privacy:metadata:core_ai'] = 'Laboratorijski tutor sam ne shranjuje podatkov. Ko odgovarja UI spletnega mesta, se naloga in delo učenca pošljeta ponudniku UI, zahtevo pa zabeleži podsistem UI v Moodlu.';
 $string['runfirst'] = 'Najprej zaženite program, nato me vprašajte znova. Ko vidim, kaj izpiše ali katero napako javi, je namig natančnejši.';
