@@ -56,6 +56,14 @@ class tutor {
         'netlab' => 'a student learning computer networking',
         'cyberlab' => 'a student learning cybersecurity concepts',
         'weblab' => 'a student learning web development ({lang})',
+        'archlab' => 'a student learning computer architecture, PC hardware and operating systems',
+        'plclab' => 'a student learning PLC ladder logic and industrial automation',
+        'controllab' => 'a student learning automatic control systems and PID tuning',
+        'physlab' => 'a secondary-school student doing interactive physics experiments',
+        'testlab' => 'a student learning software testing and quality assurance',
+        'projectlab' => 'a student learning UML modeling and software project management',
+        'aisim' => 'a student learning artificial intelligence and machine learning concepts',
+        'gear' => 'a student exploring interactive 3D models',
     ];
 
     /**
