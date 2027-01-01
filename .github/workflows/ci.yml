@@ -71,7 +71,7 @@ jobs:
 
       - name: JavaScript unit tests
         if: ${{ !cancelled() }}
-        run: node --test plugin/tests/speech.test.mjs
+        run: node --test plugin/tests/speech.test.mjs plugin/tests/questionwork.test.mjs
 
       - name: PHP Lint
         if: ${{ !cancelled() }}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 – 2027-01-01 (beta)
+
+- Hints on a question, also in a quiz, for the question types of all 17 lab families. New are AISim, ArchLab, ControlLab, CyberLab, ElectroLab, GEAR, LogicLab, NetLab, PhysLab, PLCLab, ProjectLab, ShellLab, TestLab and WebLab, from their versions with the option "Lab Tutor hints". The teacher switches the option on for each question; it is off by default.
+- For developers: a question type of a lab shows the tutor with one call, `\local_labtutor\local\question::mount()`, and needs no JavaScript of its own. The work of the student is read from the fields of the answer; the results of checks made in the browser are left out.
+- Fixed: in ElectroLab and ControlLab exercises with a hidden fault the AI got the fault together with the work of the student, so a hint could give it away. The tutor no longer sends it.
+
 ## 0.7.0 – 2027-01-01 (beta)
 
 - All 17 lab families of CodeLab Edu can use the tutor: the prompt knows what the student of each lab works on.

@@ -143,6 +143,7 @@ final class tutor_test extends \advanced_testcase {
             $cat = $qgen->create_question_category();
             $q = $qgen->create_question('shortanswer', null, ['category' => $cat->id]);
             quiz_add_quiz_question($q->id, $quiz);
+            $DB->set_field('question', 'qtype', 'algorithm', ['id' => $q->id]);
             $optid = $DB->insert_record('qtype_algorithm_options', (object) [
                 'questionid' => $q->id,
                 'aihints' => 0,
@@ -254,7 +255,8 @@ final class tutor_test extends \advanced_testcase {
         $this->setUser($user);
 
         // A quiz in which the question allows hints does not switch the AI off.
-        foreach (tutor::HINT_TABLES as $table) {
+        foreach (array_keys(tutor::KINDS) as $qtype) {
+            $table = "qtype_{$qtype}_options";
             if (!isset($DB->get_columns($table)['aihints'])) {
                 continue;
             }

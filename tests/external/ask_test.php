@@ -325,6 +325,7 @@ final class ask_test extends \advanced_testcase {
             'questiontext' => ['text' => 'SERVER_REAL_TASK', 'format' => FORMAT_HTML],
         ]);
         quiz_add_quiz_question($question->id, $quiz);
+        $DB->set_field('question', 'qtype', 'algorithm', ['id' => $question->id]);
         $DB->insert_record('qtype_algorithm_options', (object) ['questionid' => $question->id, 'aihints' => 1]);
         quiz_prepare_and_start_new_attempt(\mod_quiz\quiz_settings::create($quiz->id, $user->id), 1, null);
         \core_ai\manager::user_policy_accepted((int) $user->id, $quizctx->id);

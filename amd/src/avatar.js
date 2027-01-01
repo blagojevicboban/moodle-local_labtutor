@@ -30,6 +30,7 @@ import ModalEvents from 'core/modal_events';
 import PolicyModal from 'core_ai/policymodal';
 import Templates from 'core/templates';
 import {getString, getStrings} from 'core/str';
+import {hideFaults} from 'local_labtutor/questionwork';
 import {inlineSegments, pickVoice, plainText, SAY_KEYS, speakable} from 'local_labtutor/speech';
 
 const COMPONENT = 'local_labtutor';
@@ -351,10 +352,11 @@ const appendTyping = (thread, label, fallbackLabel = '', onFallback = null) => {
  * @returns {Promise<HTMLElement>} the tutor's element
  */
 export const mount = async(host, {
-    contextid, kind, name, ai, lang, getTask, getWork, getProblem, explain = null, getOutcome = null,
+    contextid, kind, name, ai, lang, getTask, getWork: readWork, getProblem, explain = null, getOutcome = null,
     openquiz = '', questionid = 0, speech = false, speechlang = '', chips = null, runFirst = null,
 }) => {
     const s = await loadStrings(name);
+    const getWork = () => hideFaults(readWork());
     const wrapper = document.createElement('div');
     wrapper.className = 'local_labtutor-host';
     instanceCount += 1;

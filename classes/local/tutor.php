@@ -45,9 +45,6 @@ class tutor {
     /** Seconds after which an AI request is no longer counted as running. */
     const RUNNING_SECS = 120;
 
-    /** Tables of the question types in which a teacher can allow AI hints (columns questionid and aihints). */
-    const HINT_TABLES = ['qtype_algorithm_options', 'qtype_codelab_options', 'qtype_dblab_options'];
-
     /** What the student works on, by kind of lab: the sentence of the prompt (the language is added for code). */
     const KINDS = [
         'codelab' => 'a beginner who learns programming in {lang}',
@@ -145,8 +142,8 @@ class tutor {
             $params['quizid'] = $cm->instance;
         }
         // The questions that allow hints (the question types that have the option, since the version that has it).
-        foreach (self::HINT_TABLES as $table) {
-            if (isset($DB->get_columns($table)['aihints'])) {
+        foreach (array_keys(self::KINDS) as $qtype) {
+            if ($table = self::hint_table($qtype)) {
                 $where .= " AND NOT EXISTS (SELECT 1
                                               FROM {{$table}} o
                                              WHERE o.questionid = qa.questionid AND o.aihints = 1)";
@@ -274,7 +271,7 @@ class tutor {
 
     /**
      * In a quiz the tutor only helps on a question that explicitly allows hints (via the
-     * question_hints_allowed hook, or the legacy qtype_algorithm_options.aihints fallback)
+     * question_hints_allowed hook, or the option aihints of a question type of the labs)
      * and is part of the user's open attempt (works for both fixed and random questions).
      *
      * @param \context $context the quiz context
@@ -306,10 +303,24 @@ class tutor {
         if ($hook->is_allowed()) {
             return true;
         }
-        if (!$DB->get_manager()->table_exists('qtype_algorithm_options')) {
-            return false;
+        $table = self::hint_table((string) $DB->get_field('question', 'qtype', ['id' => $questionid]));
+        return $table !== null && $DB->record_exists($table, ['questionid' => $questionid, 'aihints' => 1]);
+    }
+
+    /**
+     * The table in which a question type of the labs keeps whether the teacher allows hints (columns questionid and
+     * aihints), or null when the type is not one of the labs, is not installed or does not have the option yet.
+     *
+     * @param string $qtype name of the question type, the same as the kind of lab
+     * @return string|null
+     */
+    private static function hint_table(string $qtype): ?string {
+        global $DB;
+        if (!isset(self::KINDS[$qtype]) || \core_component::get_plugin_directory('qtype', $qtype) === null) {
+            return null;
         }
-        return $DB->record_exists('qtype_algorithm_options', ['questionid' => $questionid, 'aihints' => 1]);
+        $table = "qtype_{$qtype}_options";
+        return isset($DB->get_columns($table)['aihints']) ? $table : null;
     }
 
     /**

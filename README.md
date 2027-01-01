@@ -12,7 +12,7 @@ a button with the tutor (by default Tesla, a stylised drawing; the name is a set
   sees the exercise, the student's work and the messages of the lab. Without one the tutor gives hints from rules. The
   character is always labelled as a tutor inspired by Nikola Tesla, not the real person, and the hint as AI or rules based.
 - **Safe by default:** off until the administrator enables it, off in quizzes unless a teacher opts in per question
-  (using the question's AI hints option in `qtype_algorithm`), a limit of requests per hour, the AI policy of Moodle is
+  (the option "Lab Tutor hints" of the question types of the labs), a limit of requests per hour, the AI policy of Moodle is
   accepted first. While a student has an open quiz attempt without AI hints in any course, AI answers are paused and the
   tutor explains why. Inside an allowed quiz question the server loads the exercise text directly from the question
   record (note: in a mixed quiz, the student's work text sent from the browser cannot be completely verified on the
