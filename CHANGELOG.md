@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 – 2027-01-01 (beta)
+
+- All 17 lab families of CodeLab Edu can use the tutor: the prompt knows what the student of each lab works on.
+- Hints from rules in labs without a program (circuits, networks, experiments, diagrams and others) speak of the work and its result, not of a program.
+- An open quiz in which all questions allow hints no longer pauses the AI on other pages, also when they are CodeLab or DBLab questions (before: only Algorithm questions).
+
 ## 0.6.1 – 2026-12-31 (beta)
 
 - New setting "AI requests at the same time": above it a student gets a hint from rules at once instead of waiting for a busy

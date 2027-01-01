@@ -44,8 +44,8 @@ const RATES = [1, 1.15, 0.85];
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const KEYS = [
     'clear', 'compact', 'disclosure', 'disclosure_other', 'disclosure_rules', 'disclosure_rules_other', 'dockleft',
-    'dockright', 'emptywork', 'expand', 'fallback1', 'fallback2', 'fallback3', 'listen', 'mode_ai', 'mode_paused',
-    'mode_rules', 'runfirst', 'stoplisten', 'timeout', 'typing', 'userules', ...SAY_KEYS,
+    'dockright', 'emptywork', 'expand', 'fallback1', 'fallback2', 'fallback3', 'labhint1', 'labhint2', 'labhint3',
+    'listen', 'mode_ai', 'mode_paused', 'mode_rules', 'runfirst', 'stoplisten', 'timeout', 'typing', 'userules', ...SAY_KEYS,
 ];
 
 /** Error codes after which the tutor answers from rules instead of the AI. */
@@ -53,6 +53,9 @@ const RULES_AFTER = ['aibusy', 'aioff', 'aifailed'];
 
 /** Kinds of lab where the student runs the work: without the messages of a run the AI only guesses. */
 const RUN_KINDS = ['codelab', 'dblab'];
+
+/** Kinds of lab where the student writes a program; the others get hints from rules that do not speak of a program. */
+const PROGRAM_KINDS = ['algorithm', 'codelab', 'dblab', 'plclab', 'shelllab', 'weblab'];
 
 let strings = null;
 let instanceCount = 0;
@@ -656,8 +659,9 @@ export const mount = async(host, {
             openquizShown = true;
         }
         const hintLevel = Math.max(1, Math.min(level, MAX_LEVEL));
-        const msg = appendMessage(bubble, 'tutor', s[`fallback${hintLevel}`], extra);
-        addListen(msg, s[`fallback${hintLevel}`]);
+        const hint = s[(PROGRAM_KINDS.includes(kind) ? 'fallback' : 'labhint') + hintLevel];
+        const msg = appendMessage(bubble, 'tutor', hint, extra);
+        addListen(msg, hint);
         disclosure.textContent = rulesDisclosure;
         setMode(openquizText ? 'paused' : 'rules');
         showInteractiveAi(false);

@@ -45,6 +45,9 @@ class tutor {
     /** Seconds after which an AI request is no longer counted as running. */
     const RUNNING_SECS = 120;
 
+    /** Tables of the question types in which a teacher can allow AI hints (columns questionid and aihints). */
+    const HINT_TABLES = ['qtype_algorithm_options', 'qtype_codelab_options', 'qtype_dblab_options'];
+
     /** What the student works on, by kind of lab: the sentence of the prompt (the language is added for code). */
     const KINDS = [
         'codelab' => 'a beginner who learns programming in {lang}',
@@ -141,11 +144,13 @@ class tutor {
             $where .= ' AND q.id <> :quizid';
             $params['quizid'] = $cm->instance;
         }
-        // The questions that allow hints (qtype_algorithm, since the version that has the option).
-        if (isset($DB->get_columns('qtype_algorithm_options')['aihints'])) {
-            $where .= ' AND NOT EXISTS (SELECT 1
-                                          FROM {qtype_algorithm_options} o
-                                         WHERE o.questionid = qa.questionid AND o.aihints = 1)';
+        // The questions that allow hints (the question types that have the option, since the version that has it).
+        foreach (self::HINT_TABLES as $table) {
+            if (isset($DB->get_columns($table)['aihints'])) {
+                $where .= " AND NOT EXISTS (SELECT 1
+                                              FROM {{$table}} o
+                                             WHERE o.questionid = qa.questionid AND o.aihints = 1)";
+            }
         }
         $sql = "SELECT DISTINCT q.id, q.name, q.course
                   FROM {quiz_attempts} a

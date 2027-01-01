@@ -10,12 +10,11 @@
   <p><strong>Free and optional:</strong> the plugin has no subscription or external service of its own. When AI hints are enabled, it uses the AI provider configured by your site administrator in Moodle (Site administration, General, AI), who chooses the provider and controls its cost. Without an AI provider, the tutor still works using built-in rule-based hints.</p>
 
   <hr>
-  <p><strong>What's New in v0.6.1</strong></p>
+  <p><strong>What's New in v0.7.0</strong></p>
   <ul>
-    <li><strong>Visual and UX refresh:</strong> move the tutor panel left or right with one click to keep your code in view, mobile bottom-sheet layout, mode badge (AI / Rules / Paused), 3-step hint progress bar, New conversation button, inline <code>code</code> formatting in hints, and expressive avatar states.</li>
-    <li><strong>Better hints:</strong> when the lab reports an error, every hint is about that error, and "Explain the error" is answered first.</li>
-    <li><strong>Classroom resilience and speech:</strong> a limit for AI requests running at the same time keeps a small school server responsive; slow AI requests offer a "Use rules instead" button after 8 seconds and fall back automatically after 25 seconds; Listen button now includes a reading speed toggle (1x / 1.15x / 0.85x) and speaks <code>&amp;&amp;</code>, <code>||</code>, <code>++</code> and <code>--</code>.</li>
-    <li><strong>Admin status, events and extensibility:</strong> live AI provider status in plugin settings, privacy-safe <code>hint_requested</code> event (metadata only), Moodle hook <code>question_hints_allowed</code> for quiz opt-in by any question type, and complete translations across all 15 languages.</li>
+    <li><strong>All 17 lab families:</strong> the tutor now works in every lab of CodeLab Edu, not only in Algorithm and CodeLab.</li>
+    <li><strong>Hints that fit the lab:</strong> in labs without a program (circuits, networks, experiments) the hints from rules speak of the work and its result.</li>
+    <li><strong>Quizzes:</strong> CodeLab and DBLab questions that allow hints no longer pause the AI on other pages.</li>
   </ul>
 
   <hr>
@@ -27,7 +26,7 @@
     <li><strong>Safe by default:</strong> disabled until switched on by the site administrator, off in quizzes unless a teacher enables it per question, hourly request limit per user, capability <code>local/labtutor:ask</code>, and Moodle's AI policy must be accepted before the first AI request.</li>
     <li><strong>Quizzes only by choice:</strong> teachers can allow the tutor on individual Algorithm quiz questions using the question's AI hints option; on all other questions nothing is loaded or sent.</li>
     <li><strong>Transparent character:</strong> styled SVG tutor avatar (Tesla by default, configurable name) always labelled as an AI or rule-based tutor inspired by Nikola Tesla, never claiming to be the real person.</li>
-    <li><strong>Shared lab layer:</strong> currently used by <code>filter_algorithm</code> (editable exercises), <code>filter_codelab</code> (runnable code examples), and <code>qtype_algorithm</code> (opt-in quiz questions), with other interactive lab families ready to plug in.</li>
+    <li><strong>Shared lab layer:</strong> used by the filters of all 17 lab families (Algorithm, CodeLab, DBLab, WebLab, NetLab, ElectroLab, PhysLab and others) and, when a teacher allows it per question, by the Algorithm, CodeLab and DBLab question types.</li>
   </ul>
 
   <hr>

@@ -254,11 +254,21 @@ final class tutor_test extends \advanced_testcase {
         $this->setUser($user);
 
         // A quiz in which the question allows hints does not switch the AI off.
-        if (isset($DB->get_columns('qtype_algorithm_options')['aihints'])) {
-            $optid = $DB->insert_record('qtype_algorithm_options', (object) ['questionid' => $question->id, 'aihints' => 1]);
-            $this->assertFalse(tutor::open_quiz_without_hints($context));
-            $DB->set_field('qtype_algorithm_options', 'aihints', 0, ['id' => $optid]);
-            $this->assertTrue(tutor::open_quiz_without_hints($context));
+        foreach (tutor::HINT_TABLES as $table) {
+            if (!isset($DB->get_columns($table)['aihints'])) {
+                continue;
+            }
+            $row = ['questionid' => $question->id, 'aihints' => 1];
+            foreach ($DB->get_columns($table) as $name => $column) {
+                // Required text fields have no default value in the database.
+                if ($column->not_null && !$column->has_default && $name !== 'id' && !isset($row[$name])) {
+                    $row[$name] = in_array($column->meta_type, ['C', 'X']) ? '' : 0;
+                }
+            }
+            $optid = $DB->insert_record($table, (object) $row);
+            $this->assertFalse(tutor::open_quiz_without_hints($context), $table);
+            $DB->set_field($table, 'aihints', 0, ['id' => $optid]);
+            $this->assertTrue(tutor::open_quiz_without_hints($context), $table);
         }
 
         // An attempt the student cannot return to does not count: a hidden quiz, a course the student has left.
